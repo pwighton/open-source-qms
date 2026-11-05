@@ -550,11 +550,287 @@ approved a change and when, but does not by itself meet all of these
 requirements.  Until the work described in Section 8.1 is done, records that
 need a Part 11 signature should be signed in a system that provides one.
 
-## 8. Objections and Limitations
+## 8. Limitations
 
 ### 8.1 Electronic Signatures
 
-Todo. Working on this now.  https://github.com/AliakseiT/dearauditor-qms-baseline looks promising
+The largest compliance gap with a QMS running on git and a forge is that a pull
+request approval is not an electronic signature under 21 CFR Part 11.  This
+section lists what Part 11 requires (Section 8.1.1), shows which of those
+requirements git and a forge already meet and where they fall short (Section
+8.1.2), and describes qms-signer, an open-source signing service we built to
+close the gaps (Section 8.1.3) [@qmssigner].
+
+#### 8.1.1 What Part 11 Requires
+
+21 CFR Part 11 applies to records that another FDA regulation, known as a
+*predicate rule*, requires an organization to keep or submit, when those records
+are kept or signed electronically.  FDA interprets this scope narrowly:
+electronic records that no predicate rule requires are not Part 11 records.  It
+recommends that organizations "determine, based on the predicate rules, whether
+specific records are part 11 records" and "document such decisions"
+[@fda2003part11].
+
+Part 11 has two sets of requirements.  Subpart B covers electronic records:
+the controls an organization must apply (Section 11.10), what a signed record
+must show (11.50), and how signatures are tied to records (11.70).  Subpart C
+covers the electronic signatures themselves (11.100, 11.200 and 11.300).  The
+controls in Section 11.10 are for a *closed system*, "an environment in which
+system access is controlled by persons who are responsible for the content of
+electronic records that are on the system" [@cfr11].  A forge on which the
+institution decides who can see and change its repositories is treated here
+as a closed system; open systems need further measures (11.30).
+
+The table below lists the requirements.  The "kind of control" column denotes
+what kind of control each one needs.  A *technical* control is something the
+software must do, such as asking for a password at signing.  A *procedural*
+control is something people must do under the institution's written procedures,
+such as checking a new signer's identity.  Many requirements need both: the
+software provides the means, and a procedure makes sure it is used as intended.
+For example, the software can give each person their own account and refuse to
+sign with anyone else's login, but only a procedure can stop people sharing
+their passwords.
+
+<!-- Column widths come from the dash counts in the line under the header
+     (14:66:20). -->
+
+| Provision | Requirement | Kind of control |
+| -------------- | ------------------------------------------------------------------ | -------------------- |
+| 11.10(a) | Validation of the system, including "the ability to discern invalid or altered records" | Both |
+| 11.10(b) | Accurate and complete copies of records, in human-readable and electronic form, for inspection by FDA | Technical |
+| 11.10(c) | Protection of records so they can be retrieved throughout the retention period | Both |
+| 11.10(d) | Access limited to authorized individuals | Technical |
+| 11.10(e) | "Secure, computer-generated, time-stamped audit trails to independently record the date and time" of entries and actions that create, change or delete records, kept as long as the records; changes to records "shall not obscure previously recorded information" | Technical |
+| 11.10(f) | Checks, "as appropriate", that steps happen only in the permitted order | Technical |
+| 11.10(g) | Checks that only authorized individuals can use the system, sign a record or change it | Technical |
+| 11.10(h) | Checks, "as appropriate", of the device that data or instructions come from | Technical |
+| 11.10(i) | People who build, run or use the system have the education, training and experience for their tasks | Procedural |
+| 11.10(j) | Written policies that hold people accountable for actions taken under their electronic signatures | Procedural |
+| 11.10(k)(1) | Control of who receives, can see and uses the documentation for running and maintaining the system | Both |
+| 11.10(k)(2) | Revision and change control of that documentation, with "an audit trail that documents time-sequenced development and modification" of it | Both |
+| 11.50(a) | Each signed record shows "the printed name of the signer", "the date and time when the signature was executed", and "the meaning (such as review, approval, responsibility, or authorship)" of the signature | Technical |
+| 11.50(b) | These three items are controlled like the record itself, and appear in "any human readable form" of it, on screen or on paper | Technical |
+| 11.70 | Signatures are linked to their records so that they "cannot be excised, copied, or otherwise transferred to falsify an electronic record by ordinary means" | Technical |
+| 11.100(a) | Each electronic signature is "unique to one individual", and never reused by or reassigned to anyone else | Both |
+| 11.100(b) | The organization verifies each person's identity before giving them an electronic signature | Procedural |
+| 11.100(c) | The organization certifies to FDA, in a letter signed by hand, that its electronic signatures are "intended to be the legally binding equivalent of traditional handwritten signatures" | Procedural |
+| 11.200(a)(1) | At least "two distinct identification components such as an identification code and password", all of them at every signing; within "a single, continuous period of controlled system access", signings after the first need at least one, which only the signer can use | Technical |
+| 11.200(a)(2) | Signatures are "used only by their genuine owners" | Both |
+| 11.200(a)(3) | Use of someone's signature by anyone else "requires collaboration of two or more individuals" | Both |
+| 11.300(a) to (c), (e) | Each combination of identification code and password is unique; issued codes and passwords are periodically checked or renewed; lost or compromised tokens and cards are deauthorized and replaced; and those devices are tested when issued and periodically | Both, by the institution's login system |
+| 11.300(d) | Safeguards against unauthorized use of passwords and identification codes, and reporting of any attempt "in an immediate and urgent manner" | Technical |
+
+Table: The requirements of 21 CFR Part 11 for a closed system, and the kind of
+control each needs.
+
+The controls of 11.300(a) to (c) and (e) belong to the institution's login
+system, usually run by an IT department, rather than to git, the forge or any
+signing software.  It enforces unique and renewed passwords, and the IT
+department's procedures handle lost or compromised credentials.
+
+Not all of these are enforced equally.  In its 2003 guidance, which its 2024
+guidance still relies on, FDA says it does "not intend to take enforcement
+action to enforce compliance with the validation, audit trail, record retention,
+and record copying requirements of part 11": validation (11.10(a)), audit trails
+(11.10(e) and (k)(2)), record retention (11.10(c)) and record copying
+(11.10(b)).  The predicate rules still apply [@fda2003part11].  FDA continues to
+enforce the rest, including the "requirements related to electronic signatures",
+and gives Sections 11.50, 11.70, 11.100, 11.200 and 11.300 as examples.  Its
+2024 guidance on clinical investigations adds that, even where no predicate rule
+requires such documentation, "it is nonetheless important to have audit trails
+or other physical, logical, or procedural security measures in place"
+[@fda2024part11qa].
+
+#### 8.1.2 What Git and a Forge Provide
+
+Consider Alice approving a pull request that revises an SOP.  She is logged in
+to the forge, perhaps through the institution's single sign-on.  She reads the
+change, clicks Approve, and the forge records a *review* in its database: her
+account, the state "Approved", the commit she approved, and the time.  Branch
+protection then allows the change to be merged into the main branch.
+
+This already meets a good part of 21 CFR Part 11.  As long as accounts are not shared,
+each approval belongs to one person (11.100(a)), and repository permissions
+limit who can see and change the records (11.10(d)).  Git records every change
+to every document, with the old and new text, who made it and the reason given,
+and earlier versions stay in the history (11.10(e)), though not with an
+independent time (gap 4 below).  Every clone is a complete copy of the records
+and their history (11.10(b), (c)).  Branch protection enforces a review before
+merging (11.10(f)), and system documentation kept in a repository is under the
+same revision control (11.10(k)).  The institution's login system manages
+passwords and second factors (11.300(a) to (c), (e)).
+
+However six gaps remain.
+
+1. **No authentication at the moment of signing** (11.200(a)(1)). A forge session lasts days or weeks, so an approval is one
+   click in a session that may have started long before.  Part 11 requires every
+   signature component at each signing, except that later signings within one
+   continuous session need only one, which only the signer can use.  GitHub,
+   Gitea and Forgejo have no setting that asks for the password again before an
+   approval.  GitLab's paid tiers do: "Require user re-authentication (password
+   or SAML) to approve", which, its documentation says, "enables an electronic
+   signature for approvals, such as the one defined by Code of Federal
+   Regulations (CFR) Part 11" [@gitlabapprovalsettings].  The other five gaps
+   remain even then.
+2. **The approval is not part of the record** (11.70).  The approval is a row
+   in the forge's database.  An administrator can change it without trace,
+   nobody outside the forge can check it, and it may be lost when the
+   institution moves to another forge.  Unless the forge is set to discard
+   approvals when new commits are pushed, an approval can stand for text the
+   approver never saw.  Squash and rebase merges create new commits, so the
+   commit that was approved may never appear on the main branch.  And one
+   approval covers every document in the pull request, with no record of
+   which revision of which document it applies to.
+3. **The record does not show what Part 11 requires** (11.50).  The forge
+   records a username, and the display name is profile text the user can
+   change, not a controlled printed name.  "Approved" is the only meaning, so
+   authorship, review and QA approval cannot be told apart.  And none of it
+   appears on the document: a reader who opens or prints the SOP sees no
+   approvals at all.
+4. **No independent date and time** (11.50(a)(2)).  Git's own dates come from
+   the clock of the computer that made each commit, and can be set to
+   anything.  The forge's times are independent of the user but, like the
+   approval, live in the forge's database.
+5. **No checks of signing authority** (11.10(g)).  The forge knows who may
+   approve pull requests in a repository.  It does not know that Bob may
+   approve SOPs but not the Quality Manual, that the QA approver may not be
+   the document's author, or that someone's authority ended when they left.
+   These rules are in the SOPs, and nothing checks them when someone approves.
+6. **One person can misuse another's approval, unnoticed** (11.200(a)(3),
+   11.300(d)).  A forge administrator can act as any user: some forges have an
+   impersonation feature, and on a self-hosted forge an administrator can
+   reset a user's password or edit the database directly.  No second person is
+   needed.  And because the forge has no notion of a signing attempt, nothing
+   reports a failed or suspicious one to QA.
+
+#### 8.1.3 How qms-signer Closes the Gaps
+
+qms-signer is an open-source service that runs alongside an unchanged Forgejo
+[@qmssigner].  Review and discussion stay in the pull request.  qms-signer
+adds a signing step at the end, using the institution's own login system to
+confirm who is signing and an independent timestamping authority to confirm
+when.
+
+Signing works as follows, for Carol, the QA Representative, signing a revised
+SOP:
+
+1. Carol follows the Sign link that qms-signer has posted on the pull request.
+   qms-signer's page shows exactly what she will sign, document by document,
+   and the rows of each Approvals table that she may sign.
+2. She ticks her row.  qms-signer shows the meaning of what she is about to
+   sign and sends her to the institution's login page, which asks for her
+   password and second factor even though she is already logged in.
+   qms-signer checks that the login is new, that it was made for this
+   signing, and that the person who logged in is Carol.
+3. qms-signer writes a signature record: the document and its exact content,
+   Carol's legal name, her role and its meaning, and the time.  It signs the
+   record with its own cryptographic key and stores it in the repository as a
+   git *tag*, a named object that here points at the exact content of the
+   document.  A timestamping authority adds a signed statement of the time.
+4. When every row of every document in the pull request is signed, qms-signer
+   writes each signer's name, meaning and time into the document's Approvals
+   table.  Branch protection allows the merge only then.
+5. Every 15 minutes, qms-signer checks that every document on the main branch
+   carries complete, valid signatures, and alerts QA if one does not.
+
+Each gap of Section 8.1.2 is closed as follows.
+
+1. **Authentication at the moment of signing.**  Every signing requires a new
+   login with every component, so it meets the stricter of Part 11's two
+   rules, and with it the other (11.200(a)(1)).  The login system's signed
+   reply, which names the signing it was made for, is kept as evidence.  One
+   login can cover several rows ticked at once; the signing policy can limit
+   this to one row per login.
+2. **The signature is part of the record.**  The tag names the document's
+   content by its hash and carries qms-signer's signature, so changing the
+   content, or moving the signature to other content, makes the check fail
+   (11.70).  Because the tag is in the repository, it travels with every
+   clone and survives a move to another forge, and anyone can check it with
+   qms-signer's verifier, `qms-verify`, or by hand with standard tools,
+   without qms-signer or the forge.  Each document is signed separately,
+   against its own Approvals table.
+3. **The record shows the name, the date and time, and the meaning.**  A
+   *signer registry*, a file in the repository that changes only through a
+   signed change, maps each person's forge account and institution login to
+   their legal name and their roles (11.50(a)(1)).  The meanings come from the
+   roles in the document's Approvals table, such as Author, Approver and QA
+   Representative, and are part of the signed record (11.50(a)(3)).  The
+   filled Approvals table puts all three items in the document itself, so they
+   appear wherever it is read, in the forge or on paper (11.50(b)), and
+   qms-signer checks that the table matches the signatures.
+4. **An independent date and time.**  The time of each signature comes from an
+   RFC 3161 timestamping authority, an independent service that signs a
+   statement that given data existed at a given time (11.50(a)(2)).
+5. **Checks of signing authority.**  The registry grants each person roles for
+   particular kinds of document, such as Approver for SOPs, from and until
+   given dates.  A *signing policy*, also in the repository, says which roles
+   each kind of document needs and which roles one person may not hold on the
+   same document, such as author and QA approver (11.10(g)).  qms-signer
+   checks these rules before each signing, and the verifier checks them again
+   afterwards.  Changes to the registry and the policy are themselves signed
+   by the QA Representative, starting from versions approved on paper when the
+   system is set up.
+6. **Misuse needs two people, and is reported.**  To sign as Carol, someone
+   needs Carol's institution login, not only her forge account.  When the
+   forge, the signing service and its key, and the login system each have
+   their own administrator, no one of them can sign as someone else alone
+   (11.200(a)(3)).  Five failed logins within 15 minutes lock signing and
+   alert QA and IT security, a login by anyone other than the signer is
+   reported at once, and each signer is emailed a receipt for every signature
+   made in their name (11.300(d)).  An audit log records every login, signing
+   and alert.  Each entry includes a fingerprint of the one before, and the
+   latest fingerprint is regularly stored in a signed, timestamped tag in the
+   repository, so that changing or removing an entry is detectable, even by
+   whoever runs the server (11.10(e)).
+
+The table below summarizes the six gaps.
+
+<!-- Column widths come from the dash counts in the line under the header
+     (20:14:28:38). -->
+
+| Gap | Part 11 | Git and a forge alone | With qms-signer |
+| -------------------- | -------------- | ---------------------------- | -------------------------------------- |
+| 1. Authentication at signing | 11.200(a)(1) | One click in a long-lived session (except GitLab's paid tiers) | A new login with every component at each signing |
+| 2. Signature linked to record | 11.70 | A row in the forge's database, for the whole pull request | A signed tag on each document's exact content, kept in git and checkable by anyone |
+| 3. What the record shows | 11.50 | A username and a single meaning, on the pull request page only | Legal name from a controlled registry, the role's meaning and the time, written into the document |
+| 4. Date and time | 11.50(a)(2) | The user's clock, or the forge's database | An independent trusted timestamp |
+| 5. Signing authority | 11.10(g) | Who may approve in a repository | Roles by kind of document, with dates and separation of duties, checked at and after signing |
+| 6. Misuse and its reporting | 11.200(a)(3), 11.300(d) | An administrator can act as any user; nothing is reported | Needs the person's institution login; lockout, alerts and receipts; a tamper-evident audit log |
+
+Table: Part 11 gaps left by git and a forge, and how qms-signer closes them.
+
+The procedural requirements in the first table remain the institution's to
+meet: verifying each signer's identity before enrolling them, the letter to
+FDA, training, and the policy that holds signers accountable.  So do the
+procedural halves of the requirements marked "Both", such as forbidding
+shared accounts and giving the forge, the signing service and the login
+system different administrators.  The controls of 11.300(a) to (c) and (e)
+come from the institution's login system, under an agreement with central IT.
+The `obs-qms` SOPs already require these, and qms-signer comes with work
+instruction templates and a validation package for an institution to adopt
+(Section 8.2).  Device checks (11.10(h)) apply "as appropriate"; whether they
+apply to a web application is for the institution's risk assessment to
+decide.
+
+Some limitations remain:
+
+- qms-signer works only with Forgejo.  The signatures themselves do not
+  depend on the forge, but the service uses Forgejo's interfaces, so
+  supporting other forges is future work.
+- Content that reaches the main branch without valid signatures, for example
+  through a merge forced by a forge administrator, is detected rather than
+  prevented: QA is alerted within 15 minutes.
+- Two-person control depends on different people administering the forge,
+  the signing service and the login system, which a small institute may not
+  have.
+- Where no suitable institution login is available, qms-signer can use the
+  forge's own password and authenticator code instead.  A forge administrator
+  could then sign as someone else alone, so the signing policy can forbid this
+  method.
+- Only documents kept as files are signed.  Records kept as forge issues,
+  such as nonconformance reports, are not yet covered.
+- qms-signer has been tested in a demonstration environment but not yet used
+  by an institution.
 
 ### 8.2 Platform Validation
 

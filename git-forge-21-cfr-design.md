@@ -167,12 +167,219 @@ Quoted from the current eCFR text of 21 CFR Part 11 (checked 2026-10-22):
   - (e) "Initial and periodic testing of devices, such as tokens or cards,
     that bear or generate identification code or password information".
 
-**FDA enforcement policy (verify).**  From memory, FDA's 2003 guidance *Part
-11, Electronic Records; Electronic Signatures — Scope and Application* applies
-enforcement discretion to some 11.10 controls (such as validation and audit
-trails) but not to the signature requirements of 11.50, 11.70, 11.100, 11.200
-and 11.300.  If so, signatures are the part of Part 11 that must be met in
-full.  Download and quote before relying on this.
+### 3.1 FDA Enforcement Policy (verified 2026-10-23)
+
+Source: FDA, *Guidance for Industry: Part 11, Electronic Records; Electronic
+Signatures — Scope and Application* (August 2003; FDA's guidance page lists
+it as September 2003, docket FDA-2003-D-0143).  Local copy:
+`refs/fda2003part11.pdf`.
+Line numbers below are the guidance's own.
+
+**Where FDA is lenient: enforcement discretion.**  During a "re-examination
+of part 11", FDA does "not intend to take enforcement action to enforce
+compliance with the validation, audit trail, record retention, and record
+copying requirements of part 11" (lines 36 to 42):
+
+| Area | Provision | Lines | What still applies |
+|---|---|---|---|
+| Validation | 11.10(a), and the matching 11.30 requirement | 216–220 | "persons must still comply with all applicable predicate rule requirements for validation (e.g., 21 CFR 820.70(i))"; FDA recommends "a justified and documented risk assessment" (229–230) |
+| Audit trails | 11.10(e) and (k)(2), and the matching 11.30 requirement | 240–245 | Predicate rules on "date … time, or sequencing of events", and "any requirements for ensuring that changes to records do not obscure previous entries" |
+| Copies of records | 11.10(b), and the matching 11.30 requirement | 278–282 | "reasonable and useful access to records during an inspection"; copies in PDF, XML or SGML are acceptable (284–290) |
+| Record retention | 11.10(c), and the matching 11.30 requirement | 300–304 | Predicate rule retention requirements; archiving to PDF, microfilm or paper is acceptable (310–312) |
+| Legacy systems | *All* of Part 11 | 259–270 | Only systems operational before 20 August 1997 that meet all predicate rules; not relevant here |
+
+**Where FDA is lenient: scope.**  FDA "intends to interpret the scope of
+part 11 narrowly" (lines 158 to 162):
+
+- records "that are not required to be retained under predicate rules, but
+  that are nonetheless maintained in electronic format, are not part 11
+  records" (179–181); FDA recommends that you "determine, based on the
+  predicate rules, whether specific records are part 11 records" and
+  "document such decisions" (182–183);
+- if computers are used to generate paper printouts and persons "rely on the
+  paper records to perform their regulated activities", Part 11 generally
+  does not apply (166–171);
+- "paper and electronic record and signature components can co-exist (i.e.,
+  a hybrid situation)" (316–318), including "handwritten signatures executed
+  to electronic records" (footnote 8).
+
+**Where FDA is not lenient.**  The discretion "is limited to specified part
+11 requirements" (128–129).  FDA "intend[s] to enforce all other provisions
+of part 11 including, but not limited to" (131), lines 135 to 147:
+
+- "limiting system access to authorized individuals" (11.10(d));
+- "use of operational system checks" (11.10(f));
+- "use of authority checks" (11.10(g));
+- "use of device checks" (11.10(h));
+- that people who develop, maintain or use the systems "have the education,
+  training, and experience to perform their assigned tasks" (11.10(i));
+- "written policies that hold individuals accountable for actions initiated
+  under their electronic signatures" (11.10(j));
+- "appropriate controls over systems documentation" (11.10(k)(1));
+- the corresponding controls for open systems (11.30);
+- **"requirements related to electronic signatures (e.g., §§ 11.50, 11.70,
+  11.100, 11.200, and 11.300)"** (146–147).
+
+**Time zones.**  Footnote 5: FDA does "not expect you to record the signer's
+local time", but time stamps "should be implemented with a clear
+understanding of the time zone reference used", explained in system
+documentation.
+
+**Implications for this design.**
+
+1. *Rows 1, 2, 3, 5 and 6 are fully enforced* (11.100, 11.70, 11.50(a)(3),
+   11.200/11.300, 11.50(b)).  This is why they are the hard part of the
+   design.
+2. *Row 4 splits.*  The date and time *of a signature* (11.50(a)(2)) is
+   enforced, so signatures need a reliable time and RFC 3161 timestamps
+   remain justified.  General audit trails (11.10(e)) are under discretion,
+   so timestamping every merge and the independent event log (Section 5.4)
+   are optional, risk-based controls, unless a predicate rule requires an
+   audit trail (as ICH E6(R2) 5.5.3(c) does for clinical trial data).
+   Showing UTC with the zone stated (row 6) meets footnote 5.
+3. *Validation (pitch Section 8.2) remains, but is risk-based*, driven by
+   predicate rules.  The guidance notes that "validation would not be
+   important for a word processor used only to generate SOPs" (231–232),
+   which supports proportionate validation of the forge when used for
+   document authoring, as distinct from the signature tooling.
+4. *The narrow scope supports Section 5.2.1:* the electronic-signature SOP
+   should determine and document, per record type, which records are Part 11
+   records under the predicate rules.  This cannot be declared for a whole
+   system: "issues are not Part 11 records" holds only for issues that no
+   predicate rule requires.  For required records, the SOP designates the
+   signed snapshot as the record of reference and the issue as a working
+   tool, which holds only if snapshots contain all required content and
+   practice matches the SOP (Section 5.2.1; guidance lines 185–198).
+5. *Enforced 11.10 controls already have homes in the design:* access control
+   (forge permissions), authority checks (signer registry authorising roles,
+   checked by CI), training (signing eligibility tied to the training matrix,
+   Section 6.7.8), accountability policies (the electronic-signature SOP),
+   and systems documentation (kept under git).
+6. *Hybrid signatures are explicitly accepted*, supporting Family C
+   (handwritten signatures on rendered copies, Section 6.5).
+
+**Status of the guidance.**  It is non-binding ("do[es] not establish legally
+enforceable responsibilities", lines 52–54), and Part 11 itself "remains in
+effect" (49–50).  The rulemaking it anticipated has not, as far as found,
+taken place.  FDA's guidance page lists it as *Final*, with no indication that
+it has been withdrawn or superseded (checked 2026-10-23).
+
+**Later related guidance (searched 2026-10-23); neither replaces it:**
+
+- *Electronic Systems, Electronic Records, and Electronic Signatures in
+  Clinical Investigations: Questions and Answers* (final; dated 26 September
+  2024, announced in the Federal Register on 2 October 2024).  It finalizes a
+  March 2023 draft and supersedes the 2007 guidance *Computerized Systems Used
+  in Clinical Investigations*.  It is said to "expand upon recommendations on
+  the risk-based approach to validation of electronic systems described in"
+  the 2003 guidance, and clarifies Part 11's applicability to real-world data
+  sources submitted to FDA.  Scope: clinical investigations of medical
+  products, foods, tobacco products and new animal drugs.  **Read
+  2026-10-23; summarised in Section 3.2.**
+  https://www.govinfo.gov/content/pkg/FR-2024-10-02/html/2024-22562.htm
+- *Computer Software Assurance for Production and Quality System Software*
+  (final September 2025; an update reportedly issued February 2026
+  **(verify)**).  Risk-based assurance for software used in device production
+  and quality systems; supplements the 2002 *General Principles of Software
+  Validation* and supersedes its Section 6.  Relevant to validating the QMS
+  tooling (pitch Section 8.2) in the device domain; its treatment of Part 11
+  not yet checked.
+
+### 3.2 FDA's 2024 Q&A on Electronic Records in Clinical Investigations
+
+Source: FDA, *Electronic Systems, Electronic Records, and Electronic
+Signatures in Clinical Investigations: Questions and Answers* (October 2024,
+Revision 1; docket FDA-2017-D-1105).  Local copy: `refs/fda2024part11qa.pdf`.
+Read 2026-10-23.  Quotations are from the guidance; question numbers (Q1 to
+Q29) are its own.
+
+**Scope, and how it applies to obs-qms.**  The guidance "expands upon
+recommendations in the [2003] guidance … that pertain to clinical
+investigations conducted under 21 CFR parts 312 and 812" (drug and device
+studies under an IND or IDE).  Non-interventional studies, including those
+with protocol-specified data collection, are not clinical investigations
+under part 312 (FDA's 2023 RWE guidance, `refs/fda2023rwe.pdf`), so for
+obs-qms it applies *by analogy* and through the data once someone submits it.
+Two passages make the analogy strong:
+
+- Q1: "Regardless of how the data were originally generated, maintained, or
+  retained, sponsors are responsible for ensuring the quality and integrity
+  of the data they submit."
+- Q2 (foreign studies not under an IND): "the quality, integrity, and
+  authenticity of the data submitted to FDA should be equivalent to that of
+  the data collected under an IND."
+
+Sponsors who later use obs-qms data will hold it to this standard, so it is
+the right benchmark even where not formally binding on the institution.  It
+also confirms that FDA "continues to apply a narrow and practical
+interpretation of the part 11 regulations as described in the 2003 part 11
+guidance" (Section II).
+
+**Which records are in scope** (Section III.A): "Records needed for FDA to
+reconstruct a clinical investigation that are maintained and retained under
+predicate rules in electronic form in place of paper form or where the
+electronic record is relied on to perform regulated activities", and
+"Records submitted to FDA in electronic form under predicate rules".
+
+**Real-world data vs study-specific data (Q1).**  FDA "does not intend to
+assess compliance of an electronic health record (EHR) system … or other
+electronic systems that are sources of real-world data (RWD) with part 11",
+listing "imaging records" among the examples created "during the course of
+patient care".  But "Once the electronic record enters the sponsor's
+electronic data capture (EDC) system, FDA intends to assess compliance with
+part 11."  For obs-qms, whose main outputs are study-specific data (data
+collected under the protocol, not routinely collected in care), Part 11
+applies to the institution's own systems wherever a predicate rule requires
+the records or the records are submitted.
+
+**What inspectors focus on.**  Q8 (sponsors) and Q9 (clinical investigators)
+list the focus areas; under obs-qms's sponsor-investigator model, both apply:
+
+- data collection, handling, security and management plans and procedures;
+- the system life cycle "from design and implementation to decommissioning";
+- processes ensuring records "are not altered in value or meaning";
+- access control; change control; contracts with IT service providers;
+  CAPA; training records;
+- for each investigation, documentation of the electronic systems used and
+  "a diagram that depicts the flow of data from data creation to final
+  storage of data";
+- documentation, as risk warrants, of system setup, validation, user
+  acceptance testing, change control, account management, data migration,
+  backup and recovery, alternative data entry, audit trails, training, and
+  roles and responsibilities.
+
+The guidance cites FDA's inspection programmes 7348.810 (sponsors and CROs,
+`refs/fdacpgm7348-810.pdf`) and 7348.811 (clinical investigators and
+sponsor-investigators, `refs/fdacpgm7348-811.pdf`) **(not yet read)**.
+
+**Provisions that bear on this design.**
+
+| Q | What it says | Implication |
+|---|---|---|
+| Q3 Certified copies | A copy kept "in place of" an original "should be a certified copy that includes the date and time when the copy was created", verified "by a dated signature or by generation through a validated process", including "the associated metadata of the original record" | The issue-snapshot step (Section 5.2.1) should be a validated process, and snapshots should carry the issue's metadata |
+| Q5 Retention | Backups "stored in a secure electronic location separate from the original records"; backup and recovery logs; when "a contract with a hosted system ends, sponsors should ensure that the metadata are obtained and retained" | Mirrors, export tooling and the forge-migration concern (pitch Section 5.3) |
+| Q7 Validation | Risk-based validation considering "the intended use of the system", "the purpose and importance of the data", and "the potential of the system to affect … participants or the reliability of trial results"; may rely on the IT provider's documentation | Pitch Section 8.2: proportionate validation of forge, CI and signing tools |
+| Q10 Provider audits | "FDA will generally not review audit reports of the IT service provider's electronic systems", citing CPG Sec. 130.300 (`refs/fdacpg130-300.html`) | CPG 130.300 is likely a better US citation than ICH E6 for the "routinely inspectable vs internal" point (pitch Section 5.2) **(read it)** |
+| Q11 Security | Access controls based on a "documented risk assessment"; may include "multifactor authentication"; keep a dated record of users' access rights and changes; systems should "limit the number of login attempts and … record unauthorized login attempts" | Forge membership and audit logs; hardware tokens lock after wrong PINs; contrast DearAuditor's PIN (Section 6.7) |
+| Q12 Audit trails | Must capture "all changes made to the electronic record, the individuals making the changes, and the date and time" and "should include the reasons"; "protected from modification and from being disabled"; components include "the old value and the new value".  The 2003 discretion is restated, but "it is nonetheless important to have audit trails" | Git fits well (diffs = old and new values; commit author; commit message = reason), but the bar in clinical settings is higher than "optional" |
+| Q14 Date and time | "Controls should be in place to ensure that the system's date and time are correct"; "the ability to change the date or time should be limited to authorized individuals with system administrator roles"; indicate the time zone or use GMT | **Gap for plain git:** commit dates are set by each user's computer.  Forge server times or RFC 3161 timestamps on merges (Section 5.4) address it |
+| Q15 Training | Training before use, when systems change, documented | Training matrix, and tying signing eligibility to training (Section 6.7.8) |
+| Q17 to Q19 IT service providers | Written agreements (service-level or quality agreements) with IT providers; documentation of oversight; FDA may inspect providers | GitHub, GitLab, Cloudflare and timestamping authorities are IT service providers; SOPs need provider agreements and oversight |
+| Section III.E | "Any changes made to the record, including those subsequent to the electronic signature, must be reflected in the audit trail"; where a signature cannot go in the signature block, an "electronic testament" should be placed elsewhere | Render-time Approvals table (Section 5.3.1) fits; git history records post-signature changes |
+| Q24 Methods | Valid methods include "computer-readable ID cards, biometrics, digital signatures, and username and password combinations"; commercial services must conform to part 11 | Explicit support for cryptographic signatures (Section 6.2), and for tokens as ID-card equivalents |
+| Q25 Drawn signatures | Signatures drawn with a finger or stylus "are considered handwritten signatures" and must be linked to the record | Variant of Family C (Section 6.5) |
+| Q26 Identity verification | Methods "may include … official Government-issued identification, security questions, or strong digital login credentials accompanied by multi-factor authentication or video observation" | Concrete options for 11.100(b) at signer registration and token issuance |
+| Q27 Biometrics | Biometric signatures "must be designed to ensure that they cannot be used by anyone other than their genuine owners" | Relevant if biometric unlock (Section 6.5, A3/A4) is treated as a biometric signature |
+| Q29 Non-repudiation letter | Required; "Organizations may submit one letter of non-repudiation to cover all the electronic signatures used by that organization" | One letter per institution (11.100(c)) |
+
+**Other guidance it points to** (its appendix; saved in `refs/`, not yet
+read): *Electronic Source Data in Clinical Investigations* (2013,
+`refs/fda2013esource.pdf`), probably the most relevant to obs-qms data
+capture (data originators, data element identifiers); *Use of Electronic
+Health Record Data in Clinical Investigations* (2018, `refs/fda2018ehr.pdf`);
+*Digital Health Technologies for Remote Data Acquisition in Clinical
+Investigations* (2023, `refs/fda2023dht.pdf`); ICH E6(R3), issued by FDA as
+final guidance in September 2025 (`refs/fda2025e6r3.pdf`).
 
 ## 4. The Baseline: Git Plus a Forge
 
@@ -337,6 +544,55 @@ exist and be retained.  The practical problem is therefore specific *approval
 moments* in an issue's lifecycle (e.g. "CAPA plan approved", "CAPA closed as
 effective", "audit report approved"), which the QMS lists per record type.
 
+**Are issues Part 11 records?  Per record type, not as a blanket rule.**
+FDA's 2003 guidance (Section 3.1) gives two tests: a record is a Part 11
+record if it is required by a predicate rule and kept electronically "in
+place of paper format" (lines 178–179), or kept electronically "in addition
+to paper format" and "relied on to perform regulated activities" (185–187).
+FDA "may take your business practices into account in determining whether
+part 11 applies" (193–194).  So a blanket statement that "issues in a
+git-forge QMS are not Part 11 records" does not hold: if a predicate rule
+requires a CAPA record and staff carry out and document the CAPA in an issue,
+that issue is a Part 11 record whatever the SOP says.  What *is* reasonable:
+
+1. *Many issues are not Part 11 records.*  Issues used for task tracking,
+   discussion, planning or questions, where no predicate rule requires a
+   record, fall outside Part 11 entirely (lines 179–181).  The SOP identifies
+   these record types and documents the decision (182–183).
+2. *For required records, designate the record of reference.*  FDA recommends
+   that you "determine in advance whether you plan to rely on the electronic
+   record or paper record to perform regulated activities" and "document this
+   decision (e.g., in a Standard Operating Procedure (SOP), or specification
+   document)" (195–198).  In this design the record of reference is the
+   **signed snapshot** in git (a Part 11 record, with all the design's
+   controls), and the issue is the **working tool** used to produce it.  This
+   is defensible only if:
+   - each snapshot contains *everything* the predicate rule requires
+     (investigation, actions, outcomes, approvals), not only the final
+     approval; if required content lives only in the issue between
+     snapshots, the issue is in practice still the record;
+   - practice matches the SOP: staff, auditors and inspections rely on the
+     snapshots, not on the live issue.
+3. *The paper route* (print, rely on the printouts, which meet the predicate
+   rules; lines 166–171) is legitimate but gives up most of the point of a
+   git-based QMS.
+
+*For obs-qms specifically,* it is not always clear that any predicate rule
+applies to an academic institution conducting an observational study; the
+data may become regulated only when someone uses it in a submission.  The
+2024 clinical-investigations Q&A guidance (Section 3.1) clarifies Part 11's
+applicability to real-world data sources and may settle which obs-qms
+records are Part 11 records at all.  To read before writing the SOP step.
+
+*Suggested SOP wording:* "Part 11 applicability is determined per record
+type, based on the predicate rules, and documented in [the SOP / a
+record-type register].  Forge issues used for tracking, discussion and
+planning are not records required by predicate rules and are not Part 11
+records.  For each record type required by a predicate rule, the record of
+reference is the signed snapshot committed to the repository at each defined
+signature point, which must contain all content the predicate rule requires;
+the forge issue is a working tool used to produce it."
+
 **Recommended: a signed snapshot committed to git.**  At each defined
 signature point:
 
@@ -365,6 +621,14 @@ Remaining decisions are procedural:
   changes are shown;
 - an *Approvals table* in each snapshot listing the required roles, so the
   existing CI checks and rendering apply.
+
+*Snapshots as certified copies.*  If the snapshot is kept *in place of* the
+issue as the record of reference, FDA's 2024 Q&A (Section 3.2, Q3) treats
+it as a copy that should be a "certified copy": verified "by a dated
+signature or by generation through a validated process", including the
+original record's metadata.  So the snapshot step should be a validated
+process, and each snapshot should carry the issue's metadata: who wrote each
+comment and when, status changes with dates, and edit history.
 
 **Alternative: content preserved in an independent event log.**  Forges can
 send events to an outside system as they happen.  If that log captures *full
@@ -415,6 +679,41 @@ what makes issues convenient; reasonable for record types where a pull
 request workflow feels natural.  (c) Exclude issue-based records from Part 11
 signatures: honest but leaves out the records (CAPAs, audits) that most often
 need approval.
+
+**Pull requests: the same reasoning applies.**  A pull request to a
+controlled document almost always *produces* a Part 11 record, provided a
+predicate rule requires the document (e.g. device documents under the QMSR,
+whose ISO 13485 clause 4.2.4 requires that document changes be reviewed,
+approved and identified; TMF essential documents in clinical research).  But
+the record is the approved revision and its change record, not "the pull
+request" as such, and a pull request mixes content that lives in different
+places:
+
+| Part of the pull request | Where it lives | Part 11 status |
+|---|---|---|
+| The new document revision | git (a blob) | Part 11 record |
+| What changed (the diff) | git (commits) | Part of the record's audit trail |
+| Who approved, with what meaning, when | Signed tags and timestamps in git | The Part 11 signatures |
+| Why it changed (reason for change) | Pull request description and/or commit message | Required change-control content (2024 Q&A, Q12), so part of the record |
+| Review discussion, comments, CI results | The forge's database | Working material, *unless* required content exists only there |
+
+If the reason for change, or a reviewer's required comment, exists only in
+the pull request thread, that thread is part of the Part 11 record, in the
+forge's database: the issues problem again.  Two ways to handle it:
+
+1. **Put the required change-control content into git** (default).  The
+   merge commit message is generated from the pull request template and
+   carries the reason for change, the pull request number and the linked
+   issue; signatures are tags as designed; CI checks that the merge commit
+   contains a reason-for-change section.  The pull request thread is then a
+   working tool, defensible on the same terms as issues: everything the
+   record needs is in git, and practice relies on git.
+2. **Snapshot the pull request at merge**, exactly like the issue snapshot:
+   description, review comments with authors and times, approvals and CI
+   results, committed as a file and treated as a certified copy (Q3).  More
+   complete but heavier.  Use where an SOP requires review comments
+   themselves to be retained (e.g. design reviews under device design
+   controls).
 
 ### 5.3 Row 3: Meaning of the Signature (11.50(a)(3))
 
@@ -721,6 +1020,10 @@ give an independent, verifiable, portable time for each signature (and
 optionally each change), and close row 2's revocation dependency.  Open
 choices: which TSA (public, commercial or institutional); how tokens are
 stored (note, tag or file); whether merges on `main` are also timestamped.
+For clinical-study records, FDA's 2024 Q&A (Section 3.2, Q12 and Q14)
+expects audit trails with controlled system date and time; git commit dates
+come from each user's computer, so timestamping merges (or relying on forge
+server times) is closer to expected than optional in that setting.
 
 ### 5.5 Row 5: Authentication at Signing (11.200, 11.300)
 
@@ -1237,7 +1540,8 @@ honest answer for Tier 3 until something better is in place.
 
 #### Implication for the pitch
 
-Section 8.1 should not say the design *requires* hardware tokens.  Suggested
+The pitch's Section 8.1 should not say the design *requires* hardware
+tokens.  Suggested
 framing: the evidence format (signed tags on document content, trusted
 timestamps, render-time signature blocks) is fixed and solves linking,
 meaning, time and display; how the signer authenticates is a choice: hardware
@@ -1808,7 +2112,9 @@ made the commit, not that the user approved it.
    revocation and loss; training; and the one-time certification letter to
    FDA (11.100(c)).
 
-## 8. Workflow: Paul Edits, Alice and Bob Approve
+## 8. Workflows
+
+### 8.1 Paul Edits, Alice and Bob Approve
 
 `qms-sign` is a hypothetical helper to be written.
 
@@ -1853,6 +2159,293 @@ transparency log with a timestamp.  Otherwise the same.
 document owners) need tokens and the helper.  Everyone else reviews in the
 browser.
 
+### 8.2 Worked Example: TMF Document Review Without a Hardware Token
+
+*Added 2026-10-24.  A companion walkthrough with a hardware token is to
+follow.*
+
+**The scenario (typical, non-Part 11 workflow).**
+
+1. A document review of the TMF (trial master file) is initiated.
+2. The review takes place in a forge issue.
+3. The review determines that a TMF document needs modifying.
+4. The modification is made and a pull request is opened.
+5. The reviewer and the QA representative approve the pull request.
+6. The pull request is merged.
+7. The review issue is closed.
+
+**Authentication method used here.**  Signer-held *software* SSH keys with a
+passphrase (option A1, Section 6.5): it fits the evidence format exactly and
+needs no new infrastructure, but it is the weakest option for Part 11 (see
+"Weak point" below).  The main no-token alternative, GitLab's
+re-authentication on approval (option B3), is sketched at the end.
+
+#### 8.2.1 Classify the records first
+
+Before changing the workflow, the electronic-signature SOP classifies each
+record, as FDA recommends (Section 3.1):
+
+| Item | Part 11 record? | Why |
+|---|---|---|
+| The TMF document being modified | Yes | An essential document kept electronically in place of paper |
+| The review issue (discussion, working notes) | No: a working tool | Not the record of reference |
+| The review's outcome (scope, findings, conclusion, sign-off) | Yes, as a snapshot of the issue at closure | GCP expects documented TMF oversight; the snapshot is the record of reference, and a certified copy under the 2024 Q&A's Q3 (Sections 3.2, 5.2.1) |
+| The pull request discussion | No: a working tool, *provided* the reason for change and the approvals are captured in git | The merge commit carries the reason for change; signatures are tags (Section 5.2.1, "Pull requests").  If an SOP requires review comments to be retained, snapshot the pull request at merge instead |
+
+This gives **two signature points**:
+
+1. approval of the TMF document revision, signed by the author, the reviewer
+   (in the "Approver" role) and the QA representative, as listed in the
+   document's Approvals table;
+2. closure of the review, signed by the reviewer (and QA, if the SOP
+   requires it) on the snapshot.
+
+#### 8.2.2 One-time setup (invisible during the workflow)
+
+- **Signer registry:** each signer's public key and legal name, added by an
+  approved pull request after identity verification (e.g. government ID, or
+  institutional login with MFA; 2024 Q&A, Q26).
+- **Signing keys:** each signer generates a passphrase-protected SSH key; the
+  helper is configured never to use `ssh-agent`, so the passphrase is asked
+  for at every signing.
+- **Role eligibility** from the training matrix: a person can sign as QA
+  representative only if trained for that role.
+- **Forge configuration:** `main` protected; merging requires a passing
+  "signatures" CI check; signature tags protected; MFA on accounts; access
+  lists reviewed periodically.
+- **A timestamping authority** configured for RFC 3161 timestamps.
+- **The electronic-signature SOP** defines the meanings, the signature points
+  per record type, and the record classification above.  The institution
+  sends one letter of non-repudiation to FDA (2024 Q&A, Q29).
+- **Agreements** with the forge provider and the timestamping authority as IT
+  service providers (2024 Q&A, Q17).
+
+#### 8.2.3 The workflow, step by step
+
+**Steps 1 and 2: the review is initiated and carried out in an issue.**
+
+- *Typical:* someone opens an issue; discussion follows.
+- *Part 11:* the issue is opened from a **"TMF Document Review" issue
+  template** with structured fields (scope, documents in scope, reviewer,
+  criteria, findings, conclusion).  The structure matters because the closure
+  snapshot must contain everything the review record requires (Q3), so
+  findings must be recorded in a predictable place.  The reviewer records
+  findings in those fields or as comments; the forge records who wrote what
+  and when.  The issue remains a working tool.  An independent event log
+  (Section 5.4) is optional, since audit trails are under FDA's enforcement
+  discretion, but recommended for clinical records given Q12.
+
+**Steps 3 and 4: a modification is needed; the change is made and a pull
+request opened.**
+
+- *Typical:* Paul edits the document and opens a pull request.
+- *Part 11:* the same edit, with three additions:
+  - the document is **text-based** (markdown), so reviewers can see exactly
+    what changed;
+  - Paul increments the **Revision** in the Document Control table and
+    leaves the **Approvals table blank** (Section 5.3.1);
+  - the pull request template links the review issue and records the
+    **reason for the change** (Q12 asks for reasons).
+- CI checks formatting, that the Revision was incremented and the Approvals
+  table is blank, and renders a preview PDF.
+
+**Step 5: the reviewer and QA representative approve.**  This is where the
+workflow changes most.
+
+- *Typical:* each clicks "Approve".
+- *Part 11:* each signer signs, Paul included (the Approvals table requires an
+  Author signature):
+  1. Paul, the reviewer and QA each run `qms-sign approve 42`.
+  2. The helper fetches the pull request's content into a temporary
+     directory and shows:
+     ```
+     Document: TMF-xxx Monitoring Plan, Rev 5
+     Content:  blob 3f9c2a…
+     Role:     Approver (Approval: "I approve this document for use.")
+     Sign as Jane Reviewer? [y/N]
+     ```
+  3. The signer enters their key passphrase.
+  4. The helper creates a signed tag on the document's blob, requests an
+     RFC 3161 timestamp for it, and pushes both.
+- CI verifies: each signature against the registry as of its timestamp; each
+  signer's authorisation for their role (registry and training matrix);
+  separation of duties (Approver and QA Representative are not the Author);
+  a valid signature for every role in the Approvals table; and that each
+  signed blob matches the document in the pull request.  The check shows
+  "Signatures: 3 of 3".
+- The forge's "Approve" click can remain as a convenience, but it is not the
+  signature.
+- If Paul pushes another change after anyone signs, that signature no longer
+  matches the new content; CI fails until the signer signs again.
+
+**Step 6: the pull request is merged.**
+
+- *Typical:* someone clicks Merge.
+- *Part 11:* merging is possible only once the signatures check passes.  The
+  merge commit message is generated from the pull request template and
+  carries the reason for change, the pull request number and the linked
+  review issue, so the change record lives in git (Section 5.2.1); CI fails
+  the merge if the reason-for-change section is missing.  After merging, CI:
+  - confirms that the document's content on `main` matches the signed blobs
+    (true for any merge method);
+  - timestamps the merge commit (Q14: git's own commit dates come from users'
+    computers);
+  - renders the controlled PDF with the Approvals table filled from the
+    verified signatures (printed name, UTC date and time, meaning) and the
+    verification details;
+  - publishes it where staff read controlled documents.
+
+**Step 7: the review issue is closed.**  Closing becomes the second signature
+point.
+
+1. The reviewer triggers the closure step (e.g. a "ready for closure" label).
+2. CI generates a snapshot of the issue (template fields, every comment with
+   its author and time, status changes, the linked pull request and signed
+   document revision) and commits it, with its own Approvals table (Reviewer,
+   plus QA if required), in a pull request, e.g. to
+   `records/tmf-reviews/REV-2026-012/closure.md`.
+3. The reviewer (and QA) sign the snapshot exactly as in step 5.
+4. Once the signatures check passes, the snapshot is merged and rendered;
+   *then* the issue is closed.
+
+Anything added to the issue afterwards is not covered, which is correct: the
+snapshot is what was signed.  The snapshot step is a validated process (Q3).
+
+#### 8.2.4 What changes for each person
+
+| Person | Typical | Part 11 version |
+|---|---|---|
+| Paul (author) | Edit, open pull request | Same, plus: text-based edit, Revision bump, reason for change, sign as Author |
+| Reviewer | Comment, click Approve, close issue | Use the template; sign the document revision (one command and a passphrase); sign the closure snapshot |
+| QA representative | Click Approve | Sign the document revision, and the closure snapshot if required |
+| Everyone else | — | No change |
+
+#### 8.2.5 How each requirement is met, and the weak point
+
+| Requirement | How it is met | Weakness without a token |
+|---|---|---|
+| Identity (11.100) | Registry maps each key to a verified person | — |
+| Linking (11.70) | Signed tags on the document blob and the snapshot blob | — |
+| Meaning (11.50(a)(3)) | Role and meaning inside the signed tag, from the Approvals table | — |
+| Time (11.50(a)(2)) | RFC 3161 timestamp on each signature; merges timestamped too | — |
+| Display (11.50(b)) | Approvals table filled in the rendered PDF | — |
+| Authentication (11.200, 11.300) | Key (identification) plus passphrase (password), prompted at each signing | **The weak point.**  The passphrase cannot be enforced or proven: a user could remove it or use `ssh-agent`, and the key file can be copied.  It meets 11.200 by policy, not by design |
+
+Mitigations for the weak point: SOP rules and training; periodic attestation
+that keys are passphrase-protected; keys stored in the operating system's
+keychain.  It is arguably no weaker than a username and password, but an
+auditor cannot verify it from the signature (compare Section 5.5).
+
+#### 8.2.6 Alternative without a token: GitLab re-authentication on approval
+
+*Expanded 2026-10-24.  API details checked against GitLab's merge request
+approvals API documentation
+(https://docs.gitlab.com/api/merge_request_approvals/) and audit event types
+(https://docs.gitlab.com/user/compliance/audit_event_types).*
+
+**What changes for signers: no script.**  With the project setting
+`require_reauthentication_to_approve` enabled (GitLab Premium or Ultimate;
+the API field was introduced in GitLab 17.1, replacing the deprecated
+`require_password_to_approve`), the reviewer and QA open the merge request,
+read the change, and click **Approve**.  GitLab then asks for their password,
+or sends them to the institution's single-sign-on login, before recording
+the approval.  This is authentication at the moment of signing (rows 1 and
+5), enforced by the server, much like DocuSign's Part 11 mode (Section 6.4).
+Nothing to install; no command line.
+
+**What GitLab's approval does not provide on its own.**
+
+| Row | GitLab's approval on its own |
+|---|---|
+| 2 Linking | Tied to the merge request, not cryptographically to content; held in GitLab's database.  `reset_approvals_on_push` stops it carrying over to new content, but that is a setting, not proof |
+| 3 Meaning | None: an approval is just "approved" |
+| 4 Time | Server time (`approved_at`), in GitLab's database only |
+| 6 Display | Nothing appears on the document |
+
+**What replaces `qms-sign`: an attestation service.**  A small automated
+service (a CI job run before merge, or a bot driven by GitLab webhooks) does
+on the server, on the signers' behalf, what `qms-sign` did on their
+machines.  Using GitLab's API:
+
+1. **Confirms re-authentication was required:** reads
+   `require_reauthentication_to_approve: true` from
+   `GET /projects/:id/approvals` and records that it was on.
+2. **Derives the meaning:** creates approval rules named after the
+   Approvals-table roles (e.g. an "Approver" rule and a "QA Representative"
+   rule, each limited to eligible people), then reads
+   `GET /projects/:id/merge_requests/:merge_request_iid/approval_state`,
+   whose `rules` array lists, per rule, which users approved (`approved_by`).
+   The rule a person's approval satisfied becomes the signature's meaning.
+3. **Records the time:** each approval's `approved_at` ("Timestamp of when
+   the user approved the merge request") from
+   `GET /projects/:id/merge_requests/:merge_request_iid/approvals`.
+4. **Creates a signed tag on the document's blob** recording signer,
+   meaning, time, merge request number and "re-authenticated: yes", signed
+   with the **service's own key**, and obtains an RFC 3161 timestamp for it.
+
+Everything downstream is unchanged: CI verification, the merge gate,
+render-time Approvals tables, issue snapshots (which are also merge requests,
+so they are signed the same way) and portability.
+
+**What is given up.**
+
+- *Whose key signs.*  With `qms-sign`, the signer's own key signs: the evidence
+  says *Alice* approved this content.  With the attestation service, the
+  evidence says *GitLab reported that Alice re-authenticated and approved
+  this content, and the service attests to it*.  This is the Family B model
+  (Section 6.5): anyone controlling GitLab administration or the service's
+  signing key could produce a false record.  Managed by separating who
+  administers GitLab from who controls the signing key, and optionally by an
+  independent event log (Section 5.4).
+- *Cost and lock-in.*  Requires GitLab's paid tier (Premium, $29 per user per
+  month as listed on 2026-10-22; pitch Section 5.4), on gitlab.com or
+  self-managed, and gives up forge neutrality for the authentication step.
+- *Less direct timing evidence.*  The service runs after the approval, so its
+  RFC 3161 timestamp proves the record existed "no later than" when it ran;
+  the approval time itself is GitLab's word.  Running the service promptly
+  (from webhooks) keeps the gap small.
+
+**Three details to settle.**
+
+1. **The author's signature.**  obs-qms's Approvals table includes an Author
+   row.  GitLab can prevent authors approving their own merge requests
+   (`merge_requests_author_approval`, "If `true`, authors can self-approve
+   their own merge requests").  Either allow author approval only for an
+   "Author" rule, with CI enforcing that the author's approval counts only as
+   Authorship; or decide that submitting the merge request is not a signing
+   event and drop the Author signature.  The first keeps the obs-qms tables as
+   they are.
+2. **The approval audit event is not stored by default.**  GitLab's audit
+   event for a merge request approval, `merge_request_approval_operation`, is
+   documented as *not saved to the database*: it is available only through
+   audit event *streaming*.  Unless GitLab's audit events are streamed to an
+   outside log, GitLab's own audit log keeps no record of approvals.  A
+   further argument for the independent event log in this variant.  Which
+   GitLab tier includes audit event streaming **(verify)**.
+3. **`reset_approvals_on_push` must be on** ("If `true`, approvals are reset
+   on push"), and the service should check that each approval was given on
+   the same head commit whose blob it signs.
+
+**Comparison of the two no-token options.**
+
+| | Software keys + `qms-sign` (Section 8.2) | GitLab re-authentication + attestation service |
+|---|---|---|
+| What signers do | Run a command, enter a passphrase | Click Approve, enter password or SSO |
+| Authentication at signing | Policy only (cannot be enforced or proven) | Enforced by the server |
+| Who signs the evidence | The signer's own key | The service's key, on GitLab's word |
+| Trust required | In each signer's key hygiene | In GitLab's administrators and the service's key holders |
+| Forge | Any | GitLab Premium or Ultimate only |
+
+On GitHub, Gitea or Forgejo nothing re-prompts at approval today (GitHub's
+"Proof of Presence" preview does not yet cover merges; Section 6.6), which
+leaves software keys, a self-hosted signing service, or handwritten
+signatures on rendered copies (Section 6.5).
+
+**Open question:** for the no-token case, should the design default to
+software keys (forge-neutral; authentication rests on policy) or GitLab
+re-authentication with an attestation service (stronger and web-only;
+requires GitLab's paid tier and trust in the server)?
+
 ## 9. Open Questions and Items to Verify
 
 - Section 6.5: platform-authenticator tools (Secretive, TPM-backed SSH
@@ -1874,11 +2467,15 @@ browser.
 - Effective date: set before signing (a) or kept out of the file and filled
   at render time (b) (Section 5.3.1).
 - Whether GitLab stores the approval-rule name with each approval.
-- FDA's 2003 *Scope and Application* guidance: confirm which provisions are
-  under enforcement discretion.
+- Read FDA inspection programmes 7348.810 and 7348.811, the 2013 eSource
+  guidance, CPG Sec. 130.300 and ICH E6(R3) (all in `refs/`; Section 3.2);
+  check how the 2025 Computer Software Assurance guidance treats Part 11.
 - Whether FDA accepts a hardware token plus PIN as "two distinct
   identification components" (regulatory judgment; Part 11's example is an
   identification code and password).
+- No-token default (Section 8.2.6): software keys or GitLab
+  re-authentication with an attestation service?  If GitLab: how the Author
+  signature is handled; which tier includes audit event streaming.
 - Administrator impersonation on GitLab and GitHub Enterprise Server.
 - DearAuditor (Section 6.7): whether GitHub's OAuth step completes silently
   for previously authorised users (assumed); re-check findings against later
@@ -1897,6 +2494,15 @@ browser.
 
 ## 10. References
 
+- FDA, *Guidance for Industry: Part 11, Electronic Records; Electronic
+  Signatures — Scope and Application* (August 2003):
+  https://www.fda.gov/regulatory-information/search-fda-guidance-documents/part-11-electronic-records-electronic-signatures-scope-and-application
+- FDA, *Electronic Systems, Electronic Records, and Electronic Signatures in
+  Clinical Investigations: Questions and Answers* (October 2024):
+  https://www.fda.gov/media/166215/download ; Federal Register notice:
+  https://www.govinfo.gov/content/pkg/FR-2024-10-02/html/2024-22562.htm
+- Local copies of these and the other sources cited are in `refs/` (PDFs
+  named by citation key; web snapshots prefixed `web-` or `commentary-`).
 - 21 CFR Part 11, current eCFR text:
   https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11
 - gitsign: https://github.com/sigstore/gitsign

@@ -42,6 +42,7 @@ pandoc "$SRC" \
   -H "$WORKDIR/header.tex" \
   --lua-filter=pandoc/caption-below.lua \
   --pdf-engine=tectonic \
+  -V block-headings \
   -V geometry:margin=1in \
   -o "$OUT"
 
