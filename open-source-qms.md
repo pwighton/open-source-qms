@@ -649,16 +649,19 @@ change, clicks Approve, and the forge records a *review* in its database: her
 account, the state "Approved", the commit she approved, and the time.  Branch
 protection then allows the change to be merged into the main branch.
 
-This already meets a good part of 21 CFR Part 11.  As long as accounts are not shared,
-each approval belongs to one person (11.100(a)), and repository permissions
-limit who can see and change the records (11.10(d)).  Git records every change
-to every document, with the old and new text, who made it and the reason given,
-and earlier versions stay in the history (11.10(e)), though not with an
-independent time (gap 4 below).  Every clone is a complete copy of the records
-and their history (11.10(b), (c)).  Branch protection enforces a review before
-merging (11.10(f)), and system documentation kept in a repository is under the
-same revision control (11.10(k)).  The institution's login system manages
-passwords and second factors (11.300(a) to (c), (e)).
+This already meets a good part of 21 CFR Part 11.  As long as accounts are not
+shared, each approval belongs to one person (11.100(a)), and repository
+permissions limit who can see and change the records (11.10(d)).  Git records
+every change to every document, with the old and new text, who made it and the
+reason given, and earlier versions stay in the history (11.10(e)), though not
+with an independent time (gap 4 below).  Every clone is a complete copy of the
+records and their history (11.10(b), (c)).  Branch protection enforces a review
+before merging (11.10(f)), and the forge can be set to discard approvals when
+new commits are pushed and to merge only branches that are up to date with the
+main branch, so that what is merged is what was approved.  System documentation
+kept in a repository is under the same revision control (11.10(k)).  The
+institution's login system manages passwords and second factors (11.300(a) to
+(c), (e)).
 
 However six gaps remain.
 
@@ -675,12 +678,7 @@ However six gaps remain.
 2. **The approval is not part of the record** (11.70).  The approval is a row
    in the forge's database.  An administrator can change it without trace,
    nobody outside the forge can check it, and it may be lost when the
-   institution moves to another forge.  Unless the forge is set to discard
-   approvals when new commits are pushed, an approval can stand for text the
-   approver never saw.  Squash and rebase merges create new commits, so the
-   commit that was approved may never appear on the main branch.  And one
-   approval covers every document in the pull request, with no record of
-   which revision of which document it applies to.
+   institution moves to another forge.
 3. **The record does not show what Part 11 requires** (11.50).  The forge
    records a username, and the display name is profile text the user can
    change, not a controlled printed name.  "Approved" is the only meaning, so
@@ -791,7 +789,7 @@ The table below summarizes the six gaps.
 | Gap | Part 11 | Git and a forge alone | With qms-signer |
 | -------------------- | -------------- | ---------------------------- | -------------------------------------- |
 | 1. Authentication at signing | 11.200(a)(1) | One click in a long-lived session (except GitLab's paid tiers) | A new login with every component at each signing |
-| 2. Signature linked to record | 11.70 | A row in the forge's database, for the whole pull request | A signed tag on each document's exact content, kept in git and checkable by anyone |
+| 2. Signature linked to record | 11.70 | A row in the forge's database | A signed tag on each document's exact content, kept in git and checkable by anyone |
 | 3. What the record shows | 11.50 | A username and a single meaning, on the pull request page only | Legal name from a controlled registry, the role's meaning and the time, written into the document |
 | 4. Date and time | 11.50(a)(2) | The user's clock, or the forge's database | An independent trusted timestamp |
 | 5. Signing authority | 11.10(g) | Who may approve in a repository | Roles by kind of document, with dates and separation of duties, checked at and after signing |
