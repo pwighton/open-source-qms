@@ -653,48 +653,51 @@ This already meets a good part of 21 CFR Part 11.  As long as accounts are not
 shared, each approval belongs to one person (11.100(a)), and repository
 permissions limit who can see and change the records (11.10(d)).  Git records
 every change to every document, with the old and new text, who made it and the
-reason given, and earlier versions stay in the history (11.10(e)), though not
-with an independent time (gap 4 below).  Every clone is a complete copy of the
-records and their history (11.10(b), (c)).  Branch protection enforces a review
-before merging (11.10(f)), and the forge can be set to discard approvals when
-new commits are pushed and to merge only branches that are up to date with the
-main branch, so that what is merged is what was approved.  System documentation
-kept in a repository is under the same revision control (11.10(k)).  The
-institution's login system manages passwords and second factors (11.300(a) to
-(c), (e)).
+reason given, and earlier versions stay in the history (11.10(e)), though the
+dates git records can be set to anything (gap 2 below).  Every clone is a
+complete copy of the records and their history (11.10(b), (c)).  Branch
+protection enforces a review before merging (11.10(f)), and the forge can be set
+to discard approvals when new commits are pushed and to merge only branches that
+are up to date with the main branch, so that what is merged is what was
+approved.  System documentation kept in a repository is under the same revision
+control (11.10(k)).  The institution's login system manages passwords and second
+factors (11.300(a) to (c), (e)).
 
-However six gaps remain.
+However five gaps remain.
 
-1. **No authentication at the moment of signing** (11.200(a)(1)). A forge session lasts days or weeks, so an approval is one
-   click in a session that may have started long before.  Part 11 requires every
-   signature component at each signing, except that later signings within one
-   continuous session need only one, which only the signer can use.  GitHub,
-   Gitea and Forgejo have no setting that asks for the password again before an
-   approval.  GitLab's paid tiers do: "Require user re-authentication (password
-   or SAML) to approve", which, its documentation says, "enables an electronic
-   signature for approvals, such as the one defined by Code of Federal
-   Regulations (CFR) Part 11" [@gitlabapprovalsettings].  The other five gaps
-   remain even then.
-2. **The approval is not part of the record** (11.70).  The approval is a row
-   in the forge's database.  An administrator can change it without trace,
-   nobody outside the forge can check it, and it may be lost when the
-   institution moves to another forge.
+1. **No authentication at the moment of signing** (11.200(a)(1)).  A forge
+   session lasts days or weeks, so an approval is one click in a session that
+   may have started long before.  Part 11 requires every signature component at
+   each signing, except that later signings within one continuous session need
+   only one, which only the signer can use.  GitHub, Gitea and Forgejo have no
+   setting that asks for the password again before an approval.  GitLab's paid
+   tiers do: "Require user re-authentication (password or SAML) to approve",
+   which, its documentation says, "enables an electronic signature for
+   approvals, such as the one defined by Code of Federal Regulations (CFR) Part
+   11" [@gitlabapprovalsettings].  The other four gaps remain even then.
+2. **The approval is not part of the record** (11.70).  The approval, and the
+   time it was given, are a row in the forge's database.  The forge takes the
+   time from its own clock, so the user cannot set it, but an administrator
+   can change the row without trace, nobody outside the forge can check it,
+   and it may be lost when the institution moves to another forge.  Git's own
+   dates are no substitute: they come from the clock of the computer that made
+   each commit, and can be set to anything.
 3. **The record does not show what Part 11 requires** (11.50).  The forge
    records a username, and the display name is profile text the user can
    change, not a controlled printed name.  "Approved" is the only meaning, so
    authorship, review and QA approval cannot be told apart.  And none of it
    appears on the document: a reader who opens or prints the SOP sees no
    approvals at all.
-4. **No independent date and time** (11.50(a)(2)).  Git's own dates come from
-   the clock of the computer that made each commit, and can be set to
-   anything.  The forge's times are independent of the user but, like the
-   approval, live in the forge's database.
-5. **No checks of signing authority** (11.10(g)).  The forge knows who may
-   approve pull requests in a repository.  It does not know that Bob may
-   approve SOPs but not the Quality Manual, that the QA approver may not be
-   the document's author, or that someone's authority ended when they left.
-   These rules are in the SOPs, and nothing checks them when someone approves.
-6. **One person can misuse another's approval, unnoticed** (11.200(a)(3),
+4. **Limited checks of signing authority** (11.10(g)).  The forge can limit
+   whose approvals count, and a CODEOWNERS file can require a review from
+   particular people or teams before a change to particular files is merged,
+   so that, for example, a change to the Quality Manual needs the approval of
+   someone in the QA team [@giteabranches].  But an approval does not say in
+   which role it was given, so the forge cannot check rules about roles.  It
+   refuses an approval from the person who opened the pull request, but not
+   from the document's author if someone else opened it.  Such rules can only
+   be checked by hand, for example by QA before approving.
+5. **One person can misuse another's approval, unnoticed** (11.200(a)(3),
    11.300(d)).  A forge administrator can act as any user: some forges have an
    impersonation feature, and on a self-hosted forge an administrator can
    reset a user's password or edit the database directly.  No second person is
@@ -704,7 +707,7 @@ However six gaps remain.
 #### 8.1.3 How qms-signer Closes the Gaps
 
 qms-signer is an open-source service that runs alongside an unchanged Forgejo
-[@qmssigner].  Review and discussion stay in the pull request.  qms-signer
+instance [@qmssigner].  Review and discussion stay in the pull request.  qms-signer
 adds a signing step at the end, using the institution's own login system to
 confirm who is signing and an independent timestamping authority to confirm
 when.
@@ -745,21 +748,23 @@ Each gap of Section 8.1.2 is closed as follows.
    (11.70).  Because the tag is in the repository, it travels with every
    clone and survives a move to another forge, and anyone can check it with
    qms-signer's verifier, `qms-verify`, or by hand with standard tools,
-   without qms-signer or the forge.  Each document is signed separately,
-   against its own Approvals table.
+   without qms-signer or the forge.  The time of each signature comes from an
+   RFC 3161 timestamping authority, an independent service that signs a
+   statement that given data existed at a given time.  This goes further than
+   Part 11 requires: it shows that not even whoever runs qms-signer could
+   have backdated a signature.  Each document is signed separately, against
+   its own Approvals table.
 3. **The record shows the name, the date and time, and the meaning.**  A
    *signer registry*, a file in the repository that changes only through a
    signed change, maps each person's forge account and institution login to
    their legal name and their roles (11.50(a)(1)).  The meanings come from the
    roles in the document's Approvals table, such as Author, Approver and QA
-   Representative, and are part of the signed record (11.50(a)(3)).  The
+   Representative, and are part of the signed record (11.50(a)(3)).  The date
+   and time in the table are the timestamping authority's (11.50(a)(2)).  The
    filled Approvals table puts all three items in the document itself, so they
    appear wherever it is read, in the forge or on paper (11.50(b)), and
    qms-signer checks that the table matches the signatures.
-4. **An independent date and time.**  The time of each signature comes from an
-   RFC 3161 timestamping authority, an independent service that signs a
-   statement that given data existed at a given time (11.50(a)(2)).
-5. **Checks of signing authority.**  The registry grants each person roles for
+4. **Checks of signing authority.**  The registry grants each person roles for
    particular kinds of document, such as Approver for SOPs, from and until
    given dates.  A *signing policy*, also in the repository, says which roles
    each kind of document needs and which roles one person may not hold on the
@@ -768,7 +773,7 @@ Each gap of Section 8.1.2 is closed as follows.
    afterwards.  Changes to the registry and the policy are themselves signed
    by the QA Representative, starting from versions approved on paper when the
    system is set up.
-6. **Misuse needs two people, and is reported.**  To sign as Carol, someone
+5. **Misuse needs two people, and is reported.**  To sign as Carol, someone
    needs Carol's institution login, not only her forge account.  When the
    forge, the signing service and its key, and the login system each have
    their own administrator, no one of them can sign as someone else alone
@@ -781,7 +786,7 @@ Each gap of Section 8.1.2 is closed as follows.
    repository, so that changing or removing an entry is detectable, even by
    whoever runs the server (11.10(e)).
 
-The table below summarizes the six gaps.
+The table below summarizes the five gaps.
 
 <!-- Column widths come from the dash counts in the line under the header
      (20:14:28:38). -->
@@ -789,26 +794,45 @@ The table below summarizes the six gaps.
 | Gap | Part 11 | Git and a forge alone | With qms-signer |
 | -------------------- | -------------- | ---------------------------- | -------------------------------------- |
 | 1. Authentication at signing | 11.200(a)(1) | One click in a long-lived session (except GitLab's paid tiers) | A new login with every component at each signing |
-| 2. Signature linked to record | 11.70 | A row in the forge's database | A signed tag on each document's exact content, kept in git and checkable by anyone |
+| 2. Signature linked to record | 11.70 | A row in the forge's database | A signed tag on each document's exact content, with a trusted timestamp, kept in git and checkable by anyone |
 | 3. What the record shows | 11.50 | A username and a single meaning, on the pull request page only | Legal name from a controlled registry, the role's meaning and the time, written into the document |
-| 4. Date and time | 11.50(a)(2) | The user's clock, or the forge's database | An independent trusted timestamp |
-| 5. Signing authority | 11.10(g) | Who may approve in a repository | Roles by kind of document, with dates and separation of duties, checked at and after signing |
-| 6. Misuse and its reporting | 11.200(a)(3), 11.300(d) | An administrator can act as any user; nothing is reported | Needs the person's institution login; lockout, alerts and receipts; a tamper-evident audit log |
+| 4. Signing authority | 11.10(g) | Who may approve which files; no check of roles | Roles by kind of document, with dates and separation of duties, checked at and after signing |
+| 5. Misuse and its reporting | 11.200(a)(3), 11.300(d) | An administrator can act as any user; nothing is reported | Needs the person's institution login; lockout, alerts and receipts; a tamper-evident audit log |
 
 Table: Part 11 gaps left by git and a forge, and how qms-signer closes them.
+
+A bot that copies each approval from the forge into the document, with the
+approver's name, role and time, might seem to close gaps 2 and 3.  For its
+records to be trustworthy, though, it has to do three things.  It has to
+sign what it writes, because an unsigned line in a document can be copied
+into another document by an ordinary edit (11.70).  It has to take each
+signer's name from a source the signer cannot edit, which, as gap 3 notes,
+a forge's display name is not.  And it has to confirm each signer through a
+login that the forge's administrators do not control, because a forge
+administrator can act as any user (gap 5).  A bot that does the third is no
+longer copying approvals: the signing happens at its login, not at the
+forge's Approve button.  That is how qms-signer works.  It takes names from
+the signer registry, asks for the institution's login at every signing,
+which also closes gap 1, signs each document with a timestamped tag, and
+then fills in the Approvals table from those signatures.  DearAuditor takes
+a similar approach on GitHub: it takes names from a registry in the
+repository and asks for a PIN of its own, but when we reviewed it in October
+2026 its signature records were not signed with any key [@dearauditorqms].
 
 The procedural requirements in the first table remain the institution's to
 meet: verifying each signer's identity before enrolling them, the letter to
 FDA, training, and the policy that holds signers accountable.  So do the
 procedural halves of the requirements marked "Both", such as forbidding
 shared accounts and giving the forge, the signing service and the login
-system different administrators.  The controls of 11.300(a) to (c) and (e)
-come from the institution's login system, under an agreement with central IT.
+system different administrators.  So does setting up the forge as qms-signer
+needs, for example merging only branches that are up to date with the main
+branch, and keeping it that way; qms-signer checks most of these settings on a
+schedule and emails the results to QA.  The controls of 11.300(a) to (c) and (e)
+come from the institution's login system, under an agreement with IT.
 The `obs-qms` SOPs already require these, and qms-signer comes with work
-instruction templates and a validation package for an institution to adopt
-(Section 8.2).  Device checks (11.10(h)) apply "as appropriate"; whether they
-apply to a web application is for the institution's risk assessment to
-decide.
+instruction templates and a validation package for an institution to adopt.
+Device checks (11.10(h)) apply "as appropriate"; whether they
+apply to a web application is for the institution's risk assessment to decide.
 
 Some limitations remain:
 
