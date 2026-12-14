@@ -48,7 +48,7 @@ another, and produce the same result?  Translatability is a question of
 *external acceptability*: can someone outside the lab, such as a sponsor or a
 regulator, trust how the work was done well enough to rely on it?  Both depend
 on research being conducted under defined, documented and controlled
-processes.  They are the same requirement viewed from different directions.
+processes.
 
 A lack of consistent research quality systems is one of the systemic causes of
 irreproducibility, and there are few standards for quality management in life
@@ -57,11 +57,11 @@ outcomes "credible, reproducible, and translatable" alike [@global2013case],
 and the FDA encourages sponsors to take a risk-based quality management
 approach to study oversight [@fda2023rwe].
 
-Therefore one set of controls can serve both ends.  Standard quality management
-processes such as document control, versioning, risk management, corrective and
-preventive action (CAPA), and change control make research repeatable inside
-the lab, and they produce the documented record that a sponsor or regulator
-needs to see from outside it.
+Therefore one set of controls can adress both the reproducibiliy crisis and the
+translation gap.  Standard quality management processes such as document
+control, versioning, risk management, corrective and preventive action (CAPA),
+and change control make research repeatable inside the lab, and they produce
+the documented record that a sponsor or regulator needs.
 
 ### 2.4 The Cost Barrier
 
@@ -72,11 +72,9 @@ positions [@adamo2014options].  Academic laboratories face a "lack of funding
 for compliance costs" and high staff turnover due to a dependence on students
 as temporary personnel [@timoteo2021digital; @littrell2020costs].  As a
 result, the cost of implementing quality management is often a deterrent
-[@littrell2020costs].
-
-The published figures bear this out.  The University of Kentucky estimates
-that building its GLP-compliant infrastructure cost $623,000 over three years,
-nearly half of which went to gap analyses, external consulting and training
+[@littrell2020costs]. The University of Kentucky estimates that building its
+GLP-compliant infrastructure cost $623,000 over three years, nearly half of
+which went to gap analyses, external consulting and training
 [@littrell2020costs].
 
 Commercial electronic QMS (eQMS) software adds to these costs.  Vendors rarely
@@ -86,7 +84,7 @@ configurable platform.  The SOPs, forms and workflows that make it a quality
 system must still be written, configured and validated, usually by consultants
 at additional cost.
 
-Investment in quality is not wasted.  At the University of Kentucky,
+However I=investment in quality is not wasted.  At the University of Kentucky,
 industry-funded research more than doubled after the quality system was
 established, and annual maintenance fell to about 9% of the initial cost
 [@littrell2020costs].  But the investment comes up front, and few academic labs
@@ -103,8 +101,8 @@ reproducibility crisis and the translation gap.
 
 ## 4. The Benefits of an Open-Source QMS
 
-Not only does an open-source QMS remove the licensing costs, it also changes
-how the QMS is built, maintained, and trusted.
+An open-source QMS removes the licensing costs as well as changes how the QMS
+is built, maintained, and trusted.
 
 ### 4.1 Eliminating Duplicated Effort
 
@@ -116,12 +114,12 @@ external consulting and training [@littrell2020costs], and every other
 institution must pay for the same work.  Yet the result is largely the same
 from one site to the next: the regulations being met are the same, and so are
 most of the controls needed to meet them.  The cost of building a QMS is paid
-many times over for what is essentially the same artifact.
+many times over.
 
-Commercial eQMS vendors do not remove this duplication.  They monetize it.  As
-described in Section 2.4, each customer pays for a largely empty platform and
-then pays again to have it filled with SOPs, forms and workflows much like
-those every other customer has already paid for.
+Commercial eQMS vendors monetize this duplication. As described in Section 2.4,
+each customer pays for a largely empty platform and then pays again to have it
+filled with SOPs, forms and workflows much like those every other customer has
+already paid for.
 
 Sharing what has already been built inverts this paradigm.  The University of
 Kentucky's Good Research Practice Resource Center, for example, provides
@@ -158,9 +156,9 @@ collaborative effort to standardize common scientific processes"
 that work, and a way to converge over time on best practices the community as
 a whole has reviewed and vetted.
 
-### 4.3 Rationale Is Preserved, Not Just the Requirement
+### 4.3 Rationale Is Preserved
 
-Boilerplate SOPs record what must be done.  They rarely record why.  The
+Boilerplate SOPs record what must be done, but rarely record why.  The
 reasoning behind a control, such as the regulation it answers, the
 alternatives that were rejected, or the problem it was written to fix, usually
 lives only in the memory of the people who wrote it.  In academia, where staff
@@ -446,34 +444,39 @@ a path to regulated use where it is needed.
 ### 6.2 Git-Based Quality Systems
 
 The closest efforts in form come from medical device software.
+
 OpenRegulatory publishes markdown templates on GitHub for ISO 13485, IEC
 62304, ISO 14971 and IEC 62366, aimed at device companies
 [@openregulatorytemplates].  They are licensed CC BY-NC-SA 4.0, however,
 which prohibits commercial use and so excludes the spinouts described in
-Section 4.6.  The Royal College of Paediatrics and Child Health (RCPCH) runs
-the ISO 13485 QMS for its Digital Growth Charts on GitHub.  Changes are
-proposed by pull request and need "at least one approving review" before
-merging to a protected branch, and records such as CAPAs, audits and
-management reviews are kept as issues created from templates [@rcpchqms].  It
-is strong evidence that a git-native QMS works in a regulated setting, but it
-serves a single product, although RCPCH intends to extract "generalisable
-patterns" into "a shared template" [@rcpchqms].  The most complete effort we
-have found is DearAuditor's Open eQMS, released in 2026, "a GitHub-native
-electronic Quality Management System baseline" for medical device and
-regulated software teams [@dearauditorqms].  It covers ISO 9001, ISO 13485 and
-related standards, with an optional overlay for 21 CFR Part 11, and uses
-GitHub issues, pull requests, workflows and releases as the quality system of
-record.  It also includes a signing ceremony intended for Part 11 contexts,
-run by a service outside GitHub that combines a GitHub login with a PIN
-[@dearauditorpart11], although the project states that a Part 11 mapping is
-"not asserted by the baseline" [@dearauditorqms].  Its SOPs are licensed
-CC BY-SA 4.0, which permits commercial use but requires derivatives to adopt
-the same license.  It is built specifically on GitHub, however, and aimed at
-companies rather than academic research.  On the research side, Chen et al.
-describe a wet lab that runs its experiments through GitHub issues and
-version control [@chen2025github], showing that researchers will adopt these
-tools.  Their focus is reproducibility within the lab, not quality management
-or regulation.
+Section 4.6.
+
+The Royal College of Paediatrics and Child Health (RCPCH) runs the ISO 13485
+QMS for its Digital Growth Charts on GitHub.  Changes are proposed by pull
+request and need "at least one approving review" before merging to a protected
+branch, and records such as CAPAs, audits and management reviews are kept as
+issues created from templates [@rcpchqms].  It is strong evidence that a
+git-native QMS works in a regulated setting, but it serves a single product,
+although RCPCH intends to extract "generalisable patterns" into "a shared
+template" [@rcpchqms].
+
+The most complete effort we have found is DearAuditor's Open eQMS, released in
+2026, "a GitHub-native electronic Quality Management System baseline" for
+medical device and regulated software teams [@dearauditorqms].  It covers ISO
+9001, ISO 13485 and related standards, with an optional overlay for 21 CFR Part
+11, and uses GitHub issues, pull requests, workflows and releases as the
+quality system of record.  It also includes a signing ceremony intended for
+Part 11 contexts, run by a service outside GitHub that combines a GitHub login
+with a PIN [@dearauditorpart11], although the project states that a Part 11
+mapping is "not asserted by the baseline" [@dearauditorqms].  Its SOPs are
+licensed CC BY-SA 4.0, which permits commercial use but requires derivatives to
+adopt the same license.  It is built specifically on GitHub, however, and aimed
+at companies rather than academic research.
+
+On the research side, Chen et al. describe a wet lab that runs its experiments
+through GitHub issues and version control [@chen2025github], showing that
+researchers will adopt these tools.  Their focus is reproducibility within the
+lab, not quality management or regulation.
 
 | Effort                                    | Open           | Git-native | SOPs      | Academic | Regulatory |
 |-------------------------|------------|------------|----------|----------|------------|
@@ -496,8 +499,7 @@ that keeps them in git (Section 8.1).
 
 This proposal builds on work already done.  At CorticoMetrics, the author (PW)
 built the company's QMS on GitLab, and it supported the FDA 510(k) clearance
-of the THINQ software in 2020 [@fdak192051].  A git-based QMS has therefore
-already carried a product through an FDA submission.  The boilerplate SOPs on
+of the THINQ software in 2020 [@fdak192051].  The boilerplate SOPs on
 which that QMS was built, since published as `qm-sops` [@qmssops], became the
 starting point for `obs-qms` [@obsqms], a QMS for academic institutions
 conducting observational studies whose data are intended for regulatory
