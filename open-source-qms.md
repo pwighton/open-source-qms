@@ -31,7 +31,7 @@ manner [@coller2009traversing; @stamler2003].
 
 Data are assessed for fitness for use and reliability before they can inform a
 regulatory decision, and protocols and analysis plans are expected to be
-finalized before analyses are conducted [@fda2023rwe]. Consequently, data
+finalized before analyses are conducted [@fda2023rwe].  Consequently, data
 originating in academia which have not been generated under prospectively
 defined and documented procedures cannot serve as the primary basis for a
 determination of substantial evidence [@cfr314.126].  At best they can provide
@@ -57,8 +57,8 @@ outcomes "credible, reproducible, and translatable" alike [@global2013case],
 and the FDA encourages sponsors to take a risk-based quality management
 approach to study oversight [@fda2023rwe].
 
-Therefore one set of controls can adress both the reproducibiliy crisis and the
-translation gap.  Standard quality management processes such as document
+Therefore one set of controls can address both the reproducibility crisis and
+the translation gap.  Standard quality management processes such as document
 control, versioning, risk management, corrective and preventive action (CAPA),
 and change control make research repeatable inside the lab, and they produce
 the documented record that a sponsor or regulator needs.
@@ -72,7 +72,7 @@ positions [@adamo2014options].  Academic laboratories face a "lack of funding
 for compliance costs" and high staff turnover due to a dependence on students
 as temporary personnel [@timoteo2021digital; @littrell2020costs].  As a
 result, the cost of implementing quality management is often a deterrent
-[@littrell2020costs]. The University of Kentucky estimates that building its
+[@littrell2020costs].  The University of Kentucky estimates that building its
 GLP-compliant infrastructure cost $623,000 over three years, nearly half of
 which went to gap analyses, external consulting and training
 [@littrell2020costs].
@@ -84,7 +84,7 @@ configurable platform.  The SOPs, forms and workflows that make it a quality
 system must still be written, configured and validated, usually by consultants
 at additional cost.
 
-However I=investment in quality is not wasted.  At the University of Kentucky,
+However, investment in quality is not wasted.  At the University of Kentucky,
 industry-funded research more than doubled after the quality system was
 established, and annual maintenance fell to about 9% of the initial cost
 [@littrell2020costs].  But the investment comes up front, and few academic labs
@@ -101,7 +101,7 @@ reproducibility crisis and the translation gap.
 
 ## 4. The Benefits of an Open-Source QMS
 
-An open-source QMS removes the licensing costs as well as changes how the QMS
+An open-source QMS removes the licensing costs and also changes how the QMS
 is built, maintained, and trusted.
 
 ### 4.1 Eliminating Duplicated Effort
@@ -116,7 +116,7 @@ from one site to the next: the regulations being met are the same, and so are
 most of the controls needed to meet them.  The cost of building a QMS is paid
 many times over.
 
-Commercial eQMS vendors monetize this duplication. As described in Section 2.4,
+Commercial eQMS vendors monetize this duplication.  As described in Section 2.4,
 each customer pays for a largely empty platform and then pays again to have it
 filled with SOPs, forms and workflows much like those every other customer has
 already paid for.
@@ -131,13 +131,13 @@ starts from a working system rather than a blank page.
 
 ### 4.2 Best Practices Become Reviewable and Contestable
 
-Today, the knowledge of how to interpret regulations and turn them into
-working controls is largely tacit.  It lives in the heads of experienced
-quality staff and in the files of individual institutions, and it is most
-often obtained by hiring consultants.  At the University of Kentucky, the GLP
-implementation relied on "specialized external consultants who have
-regulatory expertise" [@littrell2020costs].  The resulting interpretations are
-rarely published, so they cannot be compared, cited, or challenged.
+Today, the knowledge of how to interpret regulations and turn them into working
+controls is largely tacit.  It lives in the heads of experienced quality staff
+and in the files of individual institutions, and it is most often obtained by
+hiring consultants.  At the University of Kentucky, the GLP implementation
+relied on "specialized external consultants who have regulatory expertise"
+[@littrell2020costs].  The resulting interpretations are rarely published, so
+they cannot be compared, cited, or challenged.
 
 A public repository changes this.  Every SOP, and every interpretation it
 embodies, is visible to anyone.  Each version is recorded, so a site can cite
@@ -183,16 +183,15 @@ eventually ask.  Why do we do it this way?
 
 Each site that adopts a common QMS makes it more valuable to every other site.
 
-For sponsors and regulators, a shared framework means evaluating one QMS
-rather than many.  Today, a sponsor considering an academic partner, or data
-generated in academia, must assess each institution's quality system on its
-own terms.  If sites share a common, public QMS, the sponsor can review it
-once and then focus on how each site has adapted and followed it.  The
-University of Kentucky reports that having "a QM framework familiar to the
-pharmaceutical/device industry" broadened its industry collaborations
-[@littrell2020costs].  A QMS shared across many institutions extends that
-familiarity, which directly narrows the translation gap described in
-Section 2.2.
+For sponsors and regulators, a shared framework means evaluating one QMS rather
+than many.  Today, a sponsor considering an academic partner, or data generated
+in academia, must assess each institution's quality system on its own terms.
+If sites share a common, public QMS, the sponsor can review it once and then
+focus on how each site has adapted and followed it.  The University of Kentucky
+reports that having "a QM framework familiar to the pharmaceutical/device
+industry" broadened its industry collaborations [@littrell2020costs].  A QMS
+shared across many institutions extends that familiarity, which directly
+narrows the translation gap described in Section 2.2.
 
 For multi-site studies, a shared QMS means sites start from the same
 procedures.  Irreproducibility fundamentally "stems from undefined variance in
@@ -251,25 +250,25 @@ Medical device startups are a particularly natural extension.  Many begin as
 academic spinouts, carrying a discovery out of the lab and into the valley of
 death described in Section 2.2.  Discoveries made at academic medical centers
 are typically handed to industry for development, yet "early stage
-(biotechnology) entities often are poorly suited to this task"
-[@stamler2003].  A device company generally needs a QMS aligned with ISO 13485
-to bring a product to market, and it needs one at the point when it can least
-afford one.  The existing software medical device QMS (Section 6) already
-covers much of this ground, and a device overlay built on the same core would
-let a spinout carry its parent lab's quality system with it rather than
-starting again from scratch.
+(biotechnology) entities often are poorly suited to this task" [@stamler2003].
+A device company generally needs a QMS aligned with ISO 13485 to bring a
+product to market, and it needs one at the point when it can least afford one.
+The existing software medical device QMS (Section 6) already covers much of
+this ground, and a device overlay built on the same core would let a spinout
+carry its parent lab's quality system with it rather than starting again from
+scratch.
 
 ## 5. Implementation: QMS as Code
 
-Git is a version-control system widely used in the software industry.  In
-Stack Overflow's 2022 developer survey, 97% of professional developers
-reported using it [@stackoverflow2022survey].  Git tracks a collection of
-files, called a *repository*, and records every change made to them,
-including what changed, who changed it, when, and a message explaining why.
-Each recorded change is called a *commit*, and the sequence of commits forms
-the repository's history.  The history is designed to be tamper-evident, since
-changing an earlier commit changes the identity of every commit after it.  A
-*tag* marks a particular point in the history, such as an approved release.
+Git is a version-control system widely used in the software industry.  In Stack
+Overflow's 2022 developer survey, 97% of professional developers reported using
+it [@stackoverflow2022survey].  Git tracks a collection of files, called a
+*repository*, and records every change made to them, including what changed,
+who changed it, when, and a message explaining why.  Each recorded change is
+called a *commit*, and the sequence of commits forms the repository's history.
+The history is designed to be tamper-evident, since changing an earlier commit
+changes the identity of every commit after it.  A *tag* marks a particular
+point in the history, such as an approved release.
 
 Git is usually used through a hosting platform, or *forge*, such as GitHub,
 GitLab, Gitea or Forgejo.  A forge hosts many repositories, each of which can
@@ -292,9 +291,8 @@ status of and changes to documents are identified", and that the "unintended
 use of obsolete documents" be prevented [@iso13485].  For clinical research,
 ICH E6(R2) expects essential documents to be stored in a system that provides
 "document identification, version history, search, and retrieval", and data
-changes to be documented with "no deletion of entered data"
-[@fda2018e6r2].  Each of these maps onto a feature that every forge already
-provides.
+changes to be documented with "no deletion of entered data" [@fda2018e6r2].
+Each of these maps onto a feature that every forge already provides.
 
 | QMS requirement                     | Git or forge primitive                 |
 |-------------------------------------|----------------------------------------|
@@ -338,7 +336,7 @@ can adapt.
   one repository.  This is the public, shared repository described in
   Section 4.2, and the one other institutions adopt.
 - **Studies and projects.**  Each study or project has its own repository for
-  its plans, records, deviations and nonconformities. Access is restricted to
+  its plans, records, deviations and nonconformities.  Access is restricted to
   the people working on it.
 - **Personnel records.**  Records that belong to individuals, such as
   training, need even tighter access.  Options include one repository per
@@ -361,12 +359,11 @@ lets each domain draw the line where its own regulations require.
 
 The idea of running a QMS on a forge is not new.  GitLab publishes guidance on
 "Meeting ISO 13485:2016 Requirements with GitLab", mapping features such as
-merge request approvals, protected branches and issue templates onto a
-medical device QMS [@gitlab13485].  It is careful to add, however, that GitLab
-"isn't a compliance tool and makes no guarantees about compliance"
-[@gitlab13485].  The platform is supplied, but the procedures that make it a
-quality system are left to each organization.  That is the gap this project
-fills.
+merge request approvals, protected branches and issue templates onto a medical
+device QMS [@gitlab13485].  It is careful to add, however, that GitLab "isn't a
+compliance tool and makes no guarantees about compliance" [@gitlab13485].  The
+platform is supplied, but the procedures that make it a quality system are left
+to each organization.  That is the gap this project fills.
 
 The QMS deliberately uses only features common to all of the major forges,
 namely GitHub, GitLab, Gitea and Forgejo.  Every primitive in Table 1 meets
@@ -402,16 +399,15 @@ institution can choose the hosting arrangement that suits its budget.
   respectively, compared with the tens of thousands of dollars a year typical
   of a commercial eQMS (Section 2.4).
 - **Academic programs.**  Both vendors offer free plans to academics, with
-  conditions.  GitHub offers free GitHub Team to "verified academic faculty
-  … for teaching or academic research" [@githubdiscounts; @githubeducation].
+  conditions.  GitHub offers free GitHub Team to "verified academic faculty …
+  for teaching or academic research" [@githubdiscounts; @githubeducation].
   GitLab for Education offers free licenses to accredited, not-for-profit
   institutions whose "primary purpose" is teaching, for "non-commercial
-  academic research", but not for "IT operations or campus administration"
-  or "commercial research or revenue generation" [@gitlabeducation].  An
+  academic research", but not for "IT operations or campus administration" or
+  "commercial research or revenue generation" [@gitlabeducation].  An
   institution-wide QMS, or a study sponsored by industry, falls outside
   GitLab's terms and is not clearly covered by GitHub's, so these offers suit
-  pilots and grant-funded research better than an institution's production
-  QMS.
+  pilots and grant-funded research better than an institution's production QMS.
 
 The larger saving is not in license fees.  As Section 4.1 argued, the real
 cost of a QMS lies in writing and maintaining its content, and an open-source
@@ -498,17 +494,16 @@ that keeps them in git (Section 8.1).
 ### 6.3 Our Work
 
 This proposal builds on work already done.  At CorticoMetrics, the author (PW)
-built the company's QMS on GitLab, and it supported the FDA 510(k) clearance
-of the THINQ software in 2020 [@fdak192051].  The boilerplate SOPs on
-which that QMS was built, since published as `qm-sops` [@qmssops], became the
-starting point for `obs-qms` [@obsqms], a QMS for academic institutions
-conducting observational studies whose data are intended for regulatory
-submissions.  It comprises a Quality Manual and 16 SOPs, released under CC0,
-and maps to ISO 9001, ICH E6(R2), E8(R1), E9(R1) and Q9(R1), GAMP 5 and
-21 CFR Parts 11 and 54.  `obs-qms` is a template rather than an operating
-QMS.  An institution adopts it by copying the repository, running the workflow
-described in Section 5 on its own copy, and editing the SOPs to fit its own
-structure as it goes.
+built the company's QMS on GitLab, and it supported the FDA 510(k) clearance of
+the THINQ software in 2020 [@fdak192051].  The boilerplate SOPs on which that
+QMS was built, since published as `qm-sops` [@qmssops], became the starting
+point for `obs-qms` [@obsqms], a QMS for academic institutions conducting
+observational studies whose data are intended for regulatory submissions.  It
+comprises a Quality Manual and 16 SOPs, released under CC0, and maps to ISO
+9001, ICH E6(R2), E8(R1), E9(R1) and Q9(R1), GAMP 5 and 21 CFR Parts 11 and 54.
+`obs-qms` is a template rather than an operating QMS.  An institution adopts it
+by copying the repository, running the workflow described in Section 5 on its
+own copy, and editing the SOPs to fit its own structure as it goes.
 
 ## 7. Scope of Compliance Claims
 
@@ -539,18 +534,18 @@ The SOPs define those processes, including who reviews and approves, which
 records are kept, and for how long.  This is the tier `obs-qms` targets for
 observational studies (Section 6.3).
 
-**Tier 3** is not yet implemented.  21 CFR Part 11 requires each signed
+**Tier 3** is a work in progress.  21 CFR Part 11 requires each signed
 electronic record to show "the printed name of the signer", "the date and time
 when the signature was executed" and "the meaning (such as review, approval,
 responsibility, or authorship)" of the signature.  Signatures must be "linked
 to their respective electronic records" so that they "cannot be excised,
 copied, or otherwise transferred", and those not based on biometrics must
 "employ at least two distinct identification components such as an
-identification code and password" [@cfr11].  Part 11 also requires
-"validation of systems" (Section 8.2).  A pull request approval records who
-approved a change and when, but does not by itself meet all of these
-requirements.  Until the work described in Section 8.1 is done, records that
-need a Part 11 signature should be signed in a system that provides one.
+identification code and password" [@cfr11].  Part 11 also requires "validation
+of systems" (Section 8.2).  A pull request approval records who approved a
+change and when, but does not by itself meet all of these requirements.  Until
+the work described in Section 8.1 is done, records that need a Part 11
+signature should be signed in a system that provides one.
 
 ## 8. Limitations
 
@@ -560,8 +555,8 @@ The largest compliance gap with a QMS running on git and a forge is that a pull
 request approval is not an electronic signature under 21 CFR Part 11.  This
 section lists what Part 11 requires (Section 8.1.1), shows which of those
 requirements git and a forge already meet and where they fall short (Section
-8.1.2), and describes qms-signer, an open-source signing service we built to
-close the gaps (Section 8.1.3) [@qmssigner].
+8.1.2), and describes qms-signer, an open-source signing service under
+development to close the gaps (Section 8.1.3) [@qmssigner].
 
 #### 8.1.1 What Part 11 Requires
 
@@ -709,10 +704,10 @@ However five gaps remain.
 #### 8.1.3 How qms-signer Closes the Gaps
 
 qms-signer is an open-source service that runs alongside an unchanged Forgejo
-instance [@qmssigner].  Review and discussion stay in the pull request.  qms-signer
-adds a signing step at the end, using the institution's own login system to
-confirm who is signing and an independent timestamping authority to confirm
-when.
+instance [@qmssigner].  Review and discussion stay in the pull request.
+qms-signer adds a signing step at the end, using the institution's own login
+system to confirm who is signing and an independent timestamping authority to
+confirm when.
 
 Signing works as follows, for Carol, the QA Representative, signing a revised
 SOP:
@@ -805,36 +800,36 @@ Table: Part 11 gaps left by git and a forge, and how qms-signer closes them.
 
 A bot that copies each approval from the forge into the document, with the
 approver's name, role and time, might seem to close gaps 2 and 3.  For its
-records to be trustworthy, though, it has to do three things.  It has to
-sign what it writes, because an unsigned line in a document can be copied
-into another document by an ordinary edit (11.70).  It has to take each
-signer's name from a source the signer cannot edit, which, as gap 3 notes,
-a forge's display name is not.  And it has to confirm each signer through a
-login that the forge's administrators do not control, because a forge
-administrator can act as any user (gap 5).  A bot that does the third is no
-longer copying approvals: the signing happens at its login, not at the
-forge's Approve button.  That is how qms-signer works.  It takes names from
-the signer registry, asks for the institution's login at every signing,
-which also closes gap 1, signs each document with a timestamped tag, and
-then fills in the Approvals table from those signatures.  DearAuditor takes
-a similar approach on GitHub: it takes names from a registry in the
-repository and asks for a PIN of its own, but when we reviewed it in October
-2026 its signature records were not signed with any key [@dearauditorqms].
+records to be trustworthy, though, it has to do three things.  It has to sign
+what it writes, because an unsigned line in a document can be copied into
+another document by an ordinary edit (11.70).  It has to take each signer's
+name from a source the signer cannot edit, which, as gap 3 notes, a forge's
+display name is not.  And it has to confirm each signer through a login that
+the forge's administrators do not control, because a forge administrator can
+act as any user (gap 5).  A bot that does the third is no longer copying
+approvals: the signing happens at its login, not at the forge's Approve button.
+That is how qms-signer works.  It takes names from the signer registry, asks
+for the institution's login at every signing, which also closes gap 1, signs
+each document with a timestamped tag, and then fills in the Approvals table
+from those signatures.  DearAuditor takes a similar approach on GitHub: it
+takes names from a registry in the repository and asks for a PIN of its own,
+but when we reviewed it in October 2026 its signature records were not signed
+with any key [@dearauditorqms].
 
 The procedural requirements in the first table remain the institution's to
 meet: verifying each signer's identity before enrolling them, the letter to
 FDA, training, and the policy that holds signers accountable.  So do the
-procedural halves of the requirements marked "Both", such as forbidding
-shared accounts and giving the forge, the signing service and the login
-system different administrators.  So does setting up the forge as qms-signer
-needs, for example merging only branches that are up to date with the main
-branch, and keeping it that way; qms-signer checks most of these settings on a
-schedule and emails the results to QA.  The controls of 11.300(a) to (c) and (e)
-come from the institution's login system, under an agreement with IT.
-The `obs-qms` SOPs already require these, and qms-signer comes with work
-instruction templates and a validation package for an institution to adopt.
-Device checks (11.10(h)) apply "as appropriate"; whether they
-apply to a web application is for the institution's risk assessment to decide.
+procedural halves of the requirements marked "Both", such as forbidding shared
+accounts and giving the forge, the signing service and the login system
+different administrators.  So does setting up the forge as qms-signer needs,
+for example merging only branches that are up to date with the main branch, and
+keeping it that way; qms-signer checks most of these settings on a schedule and
+emails the results to QA.  The controls of 11.300(a) to (c) and (e) come from
+the institution's login system, under an agreement with IT.  The `obs-qms` SOPs
+already require these, and qms-signer comes with work instruction templates and
+a validation package for an institution to adopt.  Device checks (11.10(h))
+apply "as appropriate"; whether they apply to a web application is for the
+institution's risk assessment to decide.
 
 Some limitations remain:
 
