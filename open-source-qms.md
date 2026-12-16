@@ -853,11 +853,113 @@ Some limitations remain:
 
 ### 8.2 Platform Validation
 
-Todo. We should provide installation and validation guidance
+Part 11 requires that a system holding electronic records be validated
+(11.10(a)), and the predicate rules expect the same even where FDA does not
+enforce that clause (Section 8.1.1).  Being open source does not remove this
+requirement.  A system is validated as installed, for its intended use, so the
+project cannot validate the platform once on behalf of every institution.  What
+it can share is the validation package, in the same way it shares the SOPs
+(Section 4.1).
+
+For qms-signer, that package exists [@qmssigner].  It contains a validation
+plan, user requirements traced to Part 11, functional and design
+specifications, installation, operational and performance qualification
+protocols, a traceability matrix and a report template.  The project fills in
+what is the same everywhere, and the institution adds its own results and
+approvals.  The operational qualification is qms-signer's automated test
+suite, run against the installed version.  The performance qualification is a
+dry run with the real signers and the real login system, followed by
+deliberate attempts to defeat the controls, such as forcing unsigned content
+onto the main branch.
+
+The forge is treated differently.  It is configurable off-the-shelf software,
+and the QMS relies on a small part of it: protected branches, required
+approvals and repository permissions.  We propose that an institution validate
+that configuration rather than the forge as a whole.  The qms-signer package
+already checks these settings at installation and on a schedule afterwards.  A
+hosted forge cannot be qualified at installation, and its vendor can change it
+without notice, so it is assessed as an outsourced service and its
+configuration is tested on acceptance and at periodic review.
+
+Three limitations remain.  No institution has yet executed the package, so its
+cost in staff time is unknown.  An institution that runs the QMS without
+qms-signer, at Tier 1 or Tier 2 (Section 7), has no equivalent package for the
+forge alone.  And validation is not done once: the tests are repeated after
+each upgrade of qms-signer, the forge or the login system.
 
 ### 8.3 Training Records and Non-Document Controls
 
+Git and a forge suit documents that are written as text, changed
+occasionally and reviewed line by line.  Not every record a QMS requires is
+like that, and the approach in Section 5 fits some of them poorly.
+
+Training records are the clearest case.  In `obs-qms`, each person signs an
+attestation for each controlled document assigned to them, their supervisor
+countersigns it, and both do so again after every substantive revision
+[@obsqms].  The result is a large number of small records about individuals.
+They can be kept in a restricted repository (Section 5.2), but three problems
+follow.  A forge has no notion of who has been assigned a document or who is
+due to retrain, so that tracking is done by hand.  The records are personal,
+and git's history is designed not to be rewritten, which sits poorly with
+records an institution may later have to correct or delete.  And qms-signer
+signs controlled documents, not attestations (Section 8.1.3).  Many
+institutions already run an HR or learning-management system that handles
+assignment, reminders and access.  The QMS therefore specifies what a training
+record must contain and leaves where it is kept to the institution.
+
+Records kept as forge issues, such as nonconformities and CAPAs, have a
+related weakness.  Issues are stored in the forge's database rather than in
+git (Section 5.3).  They can be edited after the fact, they do not carry the
+tamper-evident history that documents do, and they are not yet signed.  Where
+a predicate rule requires such a record to be signed, it is, for now, written
+as a file and approved like a document.
+
+Finally, some controls are not documents at all.  Study data are often too
+large or too sensitive for a repository and belong in a validated data system.
+Scanned forms, images and instrument output are binary files that git can
+store but cannot usefully compare.  Equipment calibration, sample storage and
+access to facilities are physical controls.  In each case the repository holds
+the procedure and a text record that identifies the item and where it is kept,
+while the item itself stays in the system suited to it.  An auditor therefore
+has to look in more than one place, and the QMS must say which system is
+authoritative for each kind of record.
+
 ### 8.4 Cultural Adoption
 
-## 9. Roadmap
+The hardest limitation is not technical.  A QMS works only if people follow it,
+and academic incentives do not reward that.  Careers are built on publications
+and grants, not on documented process, and investigators are used to running
+their laboratories as they see fit.  Quality procedures are easily seen as
+bureaucracy imposed from outside.  Removing the cost of the software and the
+SOPs (Section 5.4) does not remove the effort of working to them, and with the
+staff turnover described in Section 2.4, that effort has to be renewed with
+each new cohort.
+
+The tools add a barrier of their own.  Git is routine for researchers who
+write software, but not for bench scientists, study coordinators or
+administrators, and branches and pull requests are unfamiliar ideas.  The
+barrier is lower than it first appears.  Every major forge lets a user edit a
+document, propose the change and review someone else's in a web browser, so
+most staff never need to install git or use a command line.  Chen et al.
+report a wet lab that runs its experiments this way [@chen2025github].  Still,
+each institution needs at least one person who understands the platform well
+enough to maintain it and to help the others.
+
+The approach also requires controlled documents to be written as plain text,
+such as markdown, rather than in Word or Excel.  Review and approval depend on
+seeing exactly which lines changed (Section 5.1), and a changed Word file
+appears only as a file that is different, so a reviewer cannot see what they
+are approving.  Most staff are used to Word, tracked changes and review by
+email, and giving these up is a real cost.  Templates reduce it, and documents
+can be rendered to PDF or Word for reading and distribution, as `obs-qms`
+already does [@obsqms], while the text remains the controlled version.
+
+Adoption does not have to happen all at once.  The tiers of Section 7 are also
+a path.  A single laboratory can start at Tier 1 by putting its protocols
+under version control and review, with no SOPs and no commitment to a
+regulation.  An institute can then adopt the SOPs for one study, and add
+electronic signatures only when a sponsor or regulator requires them.  Each
+step is useful by itself, which matters in a setting where the full system
+cannot be mandated.  Whether researchers take these steps in practice is what
+the pilot described in Section 9 is meant to find out.
 
