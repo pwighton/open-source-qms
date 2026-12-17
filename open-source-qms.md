@@ -774,7 +774,11 @@ Each gap of Section 8.1.2 is closed as follows.
    needs Carol's institution login, not only her forge account.  When the
    forge, the signing service and its key, and the login system each have
    their own administrator, no one of them can sign as someone else alone
-   (11.200(a)(3)).  Five failed logins within 15 minutes lock signing and
+   (11.200(a)(3)).  This includes whoever runs the signing service: the login
+   system's signed reply is kept in the repository, and it counts only if it
+   verifies with a key that a separate program, run by the forge's
+   administrator, fetched from the login system and recorded.  Five failed
+   logins within 15 minutes lock signing and
    alert QA and IT security, a login by anyone other than the signer is
    reported at once, and each signer is emailed a receipt for every signature
    made in their name (11.300(d)).  An audit log records every login, signing
